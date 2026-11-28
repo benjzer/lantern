@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Lantern",
+    "slug": "lantern",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#000000"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.polarity.lantern"
+    },
+    "android": {
+      "package": "com.polarity.lantern",
+      "adaptiveIcon": {
+        "backgroundColor": "#000000"
+      },
+      "permissions": [
+        "RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-sqlite"
+    ]
+  }
+}

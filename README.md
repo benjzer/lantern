@@ -45,8 +45,11 @@ lantern/
 │   ├── db/001_init.sql         # ClickHouse schema (cards, releases, ingest, telemetry, devices, runs)
 │   ├── workers/                # 4-stage pipeline: tavily_scanner -> card_updater -> retrain_trigger -> notifier
 │   └── Dockerfile              # Hardened non-root container (Aikido-friendly & Cloud Run ready)
-├── mobile/                     # React Native (Expo Dev Build) + llama.rn + SQLite
-│   └── src/types/contracts.ts  # TS types mirroring contracts/
+├── AGENTS.md                   # Agent context: architecture, canonical router system prompt & UI guardrails
+├── mobile/                     # React Native (Expo) Android/iOS OLED Dark/Light app + offline engine + SQLite + llama.rn hook
+│   ├── App.tsx                 # Root shell (Help & Profile tabs, Android hardware back, EmergencyCallModal)
+│   ├── DESIGN_LANGUAGE.md      # Full design system tokens, typography, ergonomics & UI-agent prompt
+│   └── src/                    # ui/ (theme, screens, components), engine/ (router, decisionTree, systemPrompt), storage/, types/
 ├── infra/                      # Local Docker Compose (ClickHouse + Server)
 └── .github/workflows/ci.yml    # Automated contract/card validation + Aikido CI hook
 ```

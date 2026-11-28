@@ -1,32 +1,73 @@
 # Offline Mobile App (`mobile/`) — Person 1
 
-Offline-first mobile app built with **React Native (Expo Dev Build) + TypeScript**, running local LLM inference via **`llama.rn`** (`llama.cpp` bindings) and local card storage via **`expo-sqlite`** (with FTS5 keyword fallback).
+Offline-first emergency assistant built with **React Native (Expo) + TypeScript**, **`expo-sqlite`** persistence, a deterministic offline router + decision-tree engine, and a pluggable `ModelAdapter` ready for **`llama.rn`** (`SmolLM2-135M-Instruct` base GGUF + hot-swappable Distil Labs LoRA `.gguf` adapters).
 
-## Why Expo + `llama.rn`
+> **For AI Agents & Contributors:** Read [`DESIGN_LANGUAGE.md`](DESIGN_LANGUAGE.md) and the root [`AGENTS.md`](../AGENTS.md) before modifying screens, tokens, or routing prompts.
 
-- **True Base-Once + LoRA Hot-Swap:** `llama.rn`'s `initLlama({ model: baseGgufPath, lora: adapterGgufPath })` natively loads the ~95 MB base `SmolLM2-135M-Instruct-Q4_K_M.gguf` once and swaps in tiny (~2–6 MB) Distil Labs LoRA `.gguf` adapters on sync.
-- **100% Offline in Airplane Mode:** All cards, decision trees, base weights, and LoRA adapters live on-device.
-- **Safety Fallback:** SQLite FTS5 keyword search runs in parallel or if the model returns an unknown `card_id`, ensuring the responder always reaches a valid emergency card within milliseconds.
+---
 
-## Bootstrap (Hour 1)
+## Architecture & Module Layout
+
+```text
+mobile/
+├── App.tsx                                # Root shell: SQLite boot, 2-tab nav (Help | Profile), Android hardware back, SOS modal
+├── app.json                               # Expo Android/iOS manifest (com.polarity.lantern, RECORD_AUDIO, expo-sqlite)
+├── eas.json                               # EAS Android APK build profiles (development, preview, production)
+├── DESIGN_LANGUAGE.md                     # Full Apple-clean OLED Dark/Light tokens, typography, ergonomics & agent prompts
+├── scripts/
+│   ├── bundle-cards.mjs                   # Bundles ../data/seed-cards/*.json -> src/data/seedCards.json
+│   └── verify-offline-backend.ts          # End-to-end offline engine verification (50 cards, 20 benchmarks, JSON guard, trees)
+└── src/
+    ├── index.ts                           # LanternOfflineBackend facade (cards, profile, model adapter, routing)
+    ├── data/seedCards.json                # 50 bundled validated emergency cards for zero-network startup
+    ├── types/contracts.ts                 # Shared TS types mirroring contracts/card.schema.json & sync.openapi.yaml
+    ├── storage/
+    │   ├── cardStore.ts                   # OfflineCardStore + synonym/stemmed offline keyword search + delta sync
+    │   ├── localProfile.ts                # On-device Medical ID, emergency number, theme preference & telemetry queue
+    │   └── sqliteAdapter.ts               # expo-sqlite v15 async persistence adapter (cards + kv_store)
+    ├── engine/
+    │   ├── appLogic.ts                    # Strict JSON validator, immediate red-flag detector, router & safe fallback
+    │   ├── decisionTree.ts                # Immutable decision-tree state machine (forward, back, restart, terminal, SOS)
+    │   ├── modelAdapter.ts                # Pluggable ModelAdapter contract (NoModelAdapter, MockJsonModelAdapter, llama.rn)
+    │   └── systemPrompt.ts                # Canonical LANTERN_ROUTER_SYSTEM_PROMPT synced with ml/distil/job_description.json
+    └── ui/
+        ├── theme.ts                       # OLED Dark (#000000) & Daylight Light (#F2F2F7) design tokens
+        ├── components/
+        │   ├── Header.tsx                 # Minimal 3-slot header: [Dark/Light pill] [Lantern] [112]
+        │   └── EmergencyCallModal.tsx     # Bottom-sheet confirmation modal -> tel:112 / 911 / 999
+        └── screens/
+            ├── HelpHomeScreen.tsx         # "How can I help?" voice hero, pill input & 2x2 Quick Situations
+            ├── DecisionTreeScreen.tsx     # One-step emergency stepper, SOS banner, timer, Do Not accordion & sources
+            ├── BrowseFallbackScreen.tsx   # Zero-error fallback & full 50-card searchable category catalog
+            └── ProfileSyncScreen.tsx      # 112/911/999 presets, local Medical ID & Offline Knowledge Pack status
+```
+
+---
+
+## Quickstart
 
 ```bash
 cd mobile
-npx create-expo-app@latest . --template blank-typescript
-npx expo install expo-sqlite expo-file-system expo-crypto
-npm install llama.rn
-npx expo prebuild
+npm install
+
+# Re-bundle validated emergency cards from ../data/seed-cards/*.json
+npm run bundle:cards
+
+# Verify offline engine end-to-end (catalog, 20 routing benchmarks, strict JSON guard, decision tree, sync, profile)
+npm run verify:backend
+
+# Start Expo dev server or build native Android / iOS app
+npm start
+npx expo run:android
+npx expo run:ios
 ```
 
-> Note: `llama.rn` uses native C++ bindings, so run on a physical phone via **Expo Dev Build** (`npx expo run:ios` or `npx expo run:android`), not Expo Go.
+---
 
-## Planned Modules
+## Plugging in On-Device `llama.rn` Inference
 
-- `src/types/contracts.ts` — Shared TypeScript types matching `contracts/card.schema.json` and `contracts/sync.openapi.yaml` (already created).
-- `src/inference/` — `llama.rn` wrapper (loads base GGUF + active LoRA GGUF, uses exact training `system_prompt` and `temperature: 0`) + SQLite FTS5 fallback.
-- `src/sync/` — Calls `GET /api/sync?cards_version=X&adapter_version=Y`, verifies SHA-256 checksums, stores delta cards in SQLite, downloads updated `adapter-vN.gguf` only when newer.
-- `src/ui/` — High-contrast panic-friendly UI:
-  - Large free-text input + OS offline voice dictation support
-  - Persistent red `Call 911 / 112` button + medical disclaimer
-  - Interactive decision-tree stepper with big tap targets & optional timers (e.g., 2-min CPR cycle)
-  - Status pill: `Offline Ready · Cards vN · Adapter vM`
+1. Install `llama.rn` and run `npx expo prebuild` (native C++ bindings require an Expo Dev Build via `npx expo run:android` / `npx expo run:ios`, not Expo Go).
+2. Implement `ModelAdapter` (`src/engine/modelAdapter.ts`) calling `initLlama({ model: baseGgufPath, lora: adapterGgufPath })` with:
+   - `system_prompt`: `LANTERN_ROUTER_SYSTEM_PROMPT` from `src/engine/systemPrompt.ts` (exact parity with `ml/distil/job_description.json`)
+   - `temperature: 0`
+3. Attach it via `backend.setModelAdapter(adapter)` in `App.tsx` — zero UI changes required.
