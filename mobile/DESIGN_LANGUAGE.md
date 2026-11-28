@@ -1,6 +1,6 @@
 # Lantern — Mobile Design Language & UI Agent Specification
 
-> **Audience:** Frontend developers and AI coding/design agents extending `mobile/` (React Native / Expo) or `mobile/prototype/lantern-ui.html`.
+> **Audience:** Frontend developers and AI coding/design agents extending `mobile/` (React Native / Expo Android & iOS app).
 > **Goal:** Preserve a unified, calm, Apple-inspired emergency interface across every new screen, modal, and component.
 
 ---
@@ -51,7 +51,7 @@ Always consume colors from `LanternTheme` via `getTheme(profile.theme)`. **Never
 
 ## 3. Typography Scale
 
-Uses native platform system fonts (SF Pro on iOS, Roboto on Android; prototype uses `-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif`).
+Uses native platform system fonts (Roboto on Android, SF Pro on iOS).
 
 | Role | Size | Weight | Letter Spacing | Line Height | Usage |
 |---|---|---|---|---|---|

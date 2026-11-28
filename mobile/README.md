@@ -10,9 +10,10 @@ Offline-first emergency assistant built with **React Native (Expo) + TypeScript*
 
 ```text
 mobile/
-├── App.tsx                                # Root shell: SQLite boot, 2-tab nav (Help | Profile), hardware back, SOS modal
+├── App.tsx                                # Root shell: SQLite boot, 2-tab nav (Help | Profile), Android hardware back, SOS modal
+├── app.json                               # Expo Android/iOS manifest (com.polarity.lantern, RECORD_AUDIO, expo-sqlite)
+├── eas.json                               # EAS Android APK build profiles (development, preview, production)
 ├── DESIGN_LANGUAGE.md                     # Full Apple-clean OLED Dark/Light tokens, typography, ergonomics & agent prompts
-├── prototype/lantern-ui.html              # Standalone interactive Android UI/UX browser prototype
 ├── scripts/
 │   ├── bundle-cards.mjs                   # Bundles ../data/seed-cards/*.json -> src/data/seedCards.json
 │   └── verify-offline-backend.ts          # End-to-end offline engine verification (50 cards, 20 benchmarks, JSON guard, trees)
@@ -55,14 +56,11 @@ npm run bundle:cards
 # Verify offline engine end-to-end (catalog, 20 routing benchmarks, strict JSON guard, decision tree, sync, profile)
 npm run verify:backend
 
-# Start Expo dev server (or build dev client for native llama.rn)
+# Start Expo dev server or build native Android / iOS app
 npm start
-# npx expo run:android
-# npx expo run:ios
+npx expo run:android
+npx expo run:ios
 ```
-
-### Preview the Interactive UX Prototype in Any Browser
-Open [`prototype/lantern-ui.html`](prototype/lantern-ui.html) directly in a browser to click through the OLED Dark / Light Android states.
 
 ---
 

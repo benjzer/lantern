@@ -21,7 +21,7 @@
 |---|---|---|
 | `contracts/` | **Frozen** JSON Schema, 50-card canonical taxonomy, OpenAPI sync spec, routing examples | `card.schema.json`, `taxonomy.json`, `sync.openapi.yaml`, `examples/routing-io.examples.jsonl` |
 | `data/` | 50 validated English emergency plan cards + CI validator | `seed-cards/*.json`, `scripts/validate_cards.py` |
-| `mobile/` | Expo React Native app, Apple-clean OLED Dark/Light UI, offline engine & SQLite store, HTML prototype | `App.tsx`, `DESIGN_LANGUAGE.md`, `src/ui/`, `src/engine/`, `src/storage/`, `prototype/lantern-ui.html` |
+| `mobile/` | Expo React Native Android/iOS app, Apple-clean OLED Dark/Light UI, offline engine & SQLite store | `App.tsx`, `app.json`, `eas.json`, `DESIGN_LANGUAGE.md`, `src/ui/`, `src/engine/`, `src/storage/` |
 | `ml/` | Distil Labs training config, canonical system prompt builder, baseline eval & LoRA-to-GGUF export | `distil/config.yaml`, `distil/job_description.json`, `scripts/build_prompt.py`, `scripts/export_lora_gguf.sh` |
 | `server/` | FastAPI sync server, ClickHouse store, Tavily scanner, card updater & retrain trigger | `app/main.py`, `app/store.py`, `db/001_init.sql`, `workers/tavily_scanner.py`, `workers/pipeline.py` |
 | `infra/` | Local Docker Compose stack (ClickHouse + FastAPI server) | `docker-compose.yml` |
@@ -54,7 +54,6 @@ All UI work in `mobile/` MUST follow [`mobile/DESIGN_LANGUAGE.md`](mobile/DESIGN
   - [`mobile/src/ui/screens/DecisionTreeScreen.tsx`](mobile/src/ui/screens/DecisionTreeScreen.tsx) — One-step-at-a-time card stepper, multi-card switcher, SOS banner, warning box, `tabular-nums` countdown timer, collapsible `Do Not` list
   - [`mobile/src/ui/screens/BrowseFallbackScreen.tsx`](mobile/src/ui/screens/BrowseFallbackScreen.tsx) — Search bar, horizontal category pills, full card catalog, bottom SOS CTA
   - [`mobile/src/ui/screens/ProfileSyncScreen.tsx`](mobile/src/ui/screens/ProfileSyncScreen.tsx) — Emergency number presets (`112`/`911`/`999`), inset-grouped local Medical ID, Offline Knowledge Pack status
-- Interactive browser UX reference: [`mobile/prototype/lantern-ui.html`](mobile/prototype/lantern-ui.html)
 
 ---
 

@@ -46,10 +46,9 @@ lantern/
 │   ├── workers/                # 4-stage pipeline: tavily_scanner -> card_updater -> retrain_trigger -> notifier
 │   └── Dockerfile              # Hardened non-root container (Aikido-friendly & Cloud Run ready)
 ├── AGENTS.md                   # Agent context: architecture, canonical router system prompt & UI guardrails
-├── mobile/                     # React Native (Expo) OLED Dark/Light UI + offline engine + SQLite + llama.rn hook
-│   ├── App.tsx                 # Root shell (Help & Profile tabs, hardware back, EmergencyCallModal)
+├── mobile/                     # React Native (Expo) Android/iOS OLED Dark/Light app + offline engine + SQLite + llama.rn hook
+│   ├── App.tsx                 # Root shell (Help & Profile tabs, Android hardware back, EmergencyCallModal)
 │   ├── DESIGN_LANGUAGE.md      # Full design system tokens, typography, ergonomics & UI-agent prompt
-│   ├── prototype/              # Interactive browser Android UI/UX prototype (lantern-ui.html)
 │   └── src/                    # ui/ (theme, screens, components), engine/ (router, decisionTree, systemPrompt), storage/, types/
 ├── infra/                      # Local Docker Compose (ClickHouse + Server)
 └── .github/workflows/ci.yml    # Automated contract/card validation + Aikido CI hook
