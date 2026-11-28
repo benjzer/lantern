@@ -1,0 +1,127 @@
+import React from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import type { LanternTheme } from "../theme";
+import type { ThemePreference } from "../../storage/localProfile";
+
+interface HeaderProps {
+  theme: LanternTheme;
+  emergencyNumber: string;
+  onChangeTheme: (mode: ThemePreference) => void;
+  onPressEmergency: () => void;
+}
+
+export function Header({
+  theme,
+  emergencyNumber,
+  onChangeTheme,
+  onPressEmergency,
+}: HeaderProps) {
+  return (
+    <View style={styles.row}>
+      {/* Left: Compact Apple-style Dark / Light Segmented Pill */}
+      <View
+        style={[
+          styles.themePill,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
+        <Pressable
+          onPress={() => onChangeTheme("dark")}
+          accessibilityLabel="Dark mode"
+          style={[
+            styles.themeBtn,
+            theme.mode === "dark" && { backgroundColor: theme.surface3 },
+          ]}
+        >
+          <Ionicons
+            name="moon"
+            size={13}
+            color={theme.mode === "dark" ? theme.text : theme.text3}
+          />
+        </Pressable>
+        <Pressable
+          onPress={() => onChangeTheme("light")}
+          accessibilityLabel="Light mode"
+          style={[
+            styles.themeBtn,
+            theme.mode === "light" && { backgroundColor: theme.surface2 },
+          ]}
+        >
+          <Ionicons
+            name="sunny"
+            size={14}
+            color={theme.mode === "light" ? theme.text : theme.text3}
+          />
+        </Pressable>
+      </View>
+
+      {/* Center: Minimal Lantern Wordmark */}
+      <View style={styles.brand}>
+        <Ionicons name="flame" size={16} color={theme.amber} />
+        <Text style={[styles.brandText, { color: theme.text }]}>Lantern</Text>
+      </View>
+
+      {/* Right: Emergency Call Pill */}
+      <Pressable
+        onPress={onPressEmergency}
+        style={({ pressed }) => [
+          styles.sosBtn,
+          { backgroundColor: theme.redSoft, opacity: pressed ? 0.75 : 1 },
+        ]}
+      >
+        <Ionicons name="call" size={13} color={theme.red} />
+        <Text style={[styles.sosText, { color: theme.red }]}>
+          {emergencyNumber}
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 10,
+  },
+  themePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 3,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  themeBtn: {
+    width: 28,
+    height: 24,
+    borderRadius: 999,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  brand: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+  brandText: {
+    fontSize: 16,
+    fontWeight: "600",
+    letterSpacing: -0.3,
+  },
+  sosBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  sosText: {
+    fontSize: 13,
+    fontWeight: "700",
+  },
+});

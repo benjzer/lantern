@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lantern — Android UI/UX Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Standalone host defaults so this file works directly in any browser */
+    :root {
+      --background: #0d0e12;
+      --card: #16181f;
+      --foreground: #f5f5f7;
+      --muted-foreground: #98989f;
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #2c2c2e;
+      --primary: #0a84ff;
+      --primary-foreground: #ffffff;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Smooth Apple-like transitions & clean scrollbars */
+    .phone-scroll::-webkit-scrollbar { width: 0px; height: 0px; }
+    .phone-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+
+    /* Phone internal theme tokens (scoped strictly to .phone-screen) */
+    .phone-screen.theme-dark {
+      --p-bg: #000000;
+      --p-surface: #1C1C1E;
+      --p-surface-2: #2C2C2E;
+      --p-surface-3: #3A3A3C;
+      --p-border: rgba(255, 255, 255, 0.08);
+      --p-text: #F5F5F7;
+      --p-text-2: #98989F;
+      --p-text-3: #636366;
+      --p-blue: #0A84FF;
+      --p-red: #FF453A;
+      --p-red-soft: rgba(255, 69, 58, 0.16);
+      --p-amber: #FF9F0A;
+      --p-amber-soft: rgba(255, 159, 10, 0.16);
+      --p-green: #30D158;
+      --p-green-soft: rgba(48, 209, 88, 0.15);
+      --p-glass: rgba(28, 28, 30, 0.86);
+    }
+
+    .phone-screen.theme-light {
+      --p-bg: #F2F2F7;
+      --p-surface: #FFFFFF;
+      --p-surface-2: #E5E5EA;
+      --p-surface-3: #D1D1D6;
+      --p-border: rgba(0, 0, 0, 0.06);
+      --p-text: #1C1C1E;
+      --p-text-2: #6E6E73;
+      --p-text-3: #8E8E93;
+      --p-blue: #007AFF;
+      --p-red: #FF3B30;
+      --p-red-soft: rgba(255, 59, 48, 0.11);
+      --p-amber: #FF9500;
+      --p-amber-soft: rgba(255, 149, 0, 0.13);
+      --p-green: #34C759;
+      --p-green-soft: rgba(52, 199, 89, 0.13);
+      --p-glass: rgba(255, 255, 255, 0.88);
+    }
+
+    .phone-screen {
+      background: var(--p-bg);
+      color: var(--p-text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      letter-spacing: -0.01em;
+    }
+
+    .p-card {
+      background: var(--p-surface);
+      border: 1px solid var(--p-border);
+    }
+
+    .p-pill {
+      background: var(--p-surface-2);
+      color: var(--p-text);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.45; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+    .voice-ring {
+      animation: pulseRing 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    }
+
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      animation: waveBar 0.75s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .anim-slide {
+      animation: slideUp 0.24s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+    }
+
+    .tap-scale {
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+    .tap-scale:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-4 md:p-6">
+  <div class="max-w-5xl mx-auto flex flex-col lg:flex-row gap-6 items-start justify-center">
+
+    <!-- LEFT: INTERACTIVE ANDROID PHONE FRAME -->
+    <div class="flex flex-col items-center shrink-0 mx-auto lg:mx-0">
+      <!-- Android Hardware Bezel -->
+      <div class="relative rounded-[44px] p-[10px] bg-[#18181B] shadow-2xl border border-[#2E2E34]" style="width: 382px;">
+        <!-- Subtle side buttons -->
+        <div class="absolute -right-[3px] top-28 w-[3px] h-14 rounded-r bg-[#2E2E34]"></div>
+        <div class="absolute -right-[3px] top-48 w-[3px] h-10 rounded-r bg-[#2E2E34]"></div>
+
+        <!-- Phone Viewport -->
+        <div id="phoneScreen" class="phone-screen theme-dark relative rounded-[34px] overflow-hidden flex flex-col select-none" style="width: 360px; height: 760px;">
+
+          <!-- Android Status Bar + Punch-Hole Camera -->
+          <div class="flex items-center justify-between px-6 pt-3 pb-2 text-[12px] font-medium shrink-0" style="color: var(--p-text-2);">
+            <span class="tabular-nums font-semibold" style="color: var(--p-text);">21:42</span>
+            <!-- Camera punch-hole -->
+            <div class="w-3.5 h-3.5 rounded-full bg-black border border-white/10"></div>
+            <div class="flex items-center gap-1.5">
+              <!-- Airplane icon -->
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="color: var(--p-green);">
+                <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+              </svg>
+              <span id="statusBat" class="tabular-nums">18%</span>
+              <div class="w-5 h-2.5 rounded-[3px] border p-[1px] flex items-center" style="border-color: var(--p-text-2);">
+                <div id="statusBatFill" class="h-full rounded-[1px]" style="width: 24%; background: var(--p-amber);"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Minimal App Header -->
+          <div class="flex items-center justify-between px-5 pt-1 pb-2 shrink-0">
+            <!-- In-App Dark / Light Toggle -->
+            <div class="inline-flex items-center p-0.5 rounded-full p-card" role="group" aria-label="Appearance">
+              <button id="appThemeDark" onclick="setPhoneTheme('dark')" title="Dark mode" class="tap-scale w-7 h-6 rounded-full flex items-center justify-center transition">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              </button>
+              <button id="appThemeLight" onclick="setPhoneTheme('light')" title="Light mode" class="tap-scale w-7 h-6 rounded-full flex items-center justify-center transition">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              </button>
+            </div>
+            <!-- Minimal Centered Brand: Lantern -->
+            <div class="inline-flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--p-amber);">
+                <path d="M9 4h6"/>
+                <path d="M8 7h8l1 10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L8 7z"/>
+                <path d="M12 11v3"/>
+                <path d="M9 21h6"/>
+              </svg>
+              <span class="text-[15px] font-semibold tracking-tight" style="color: var(--p-text);">Lantern</span>
+            </div>
+            <button onclick="openCallSheet()" class="tap-scale inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold" style="background: var(--p-red-soft); color: var(--p-red);">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              112
+            </button>
+          </div>
+
+          <!-- MAIN SCROLLABLE SCREEN CONTENT -->
+          <div id="screenBody" class="phone-scroll flex-1 overflow-y-auto px-5 pb-24">
+            <!-- Dynamically rendered -->
+          </div>
+
+          <!-- BOTTOM TAB BAR (Ultra-Clean 2-Tab Apple Glass Bar) -->
+          <div class="absolute bottom-0 left-0 right-0 px-5 pb-4 pt-2 backdrop-blur-xl border-t" style="background: var(--p-glass); border-color: var(--p-border);">
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="switchTab('help')" id="tab-help" class="tap-scale flex flex-col items-center justify-center py-1.5 rounded-2xl">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                <span class="text-[11px] font-medium mt-0.5">Help</span>
+              </button>
+              <button onclick="switchTab('home')" id="tab-home" class="tap-scale flex flex-col items-center justify-center py-1.5 rounded-2xl">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                <span class="text-[11px] font-medium mt-0.5">My Home</span>
+              </button>
+            </div>
+            <!-- Android Gesture Pill -->
+            <div class="w-28 h-1 rounded-full mx-auto mt-2" style="background: var(--p-text-3); opacity: 0.45;"></div>
+          </div>
+
+          <!-- CALL 112 CONFIRMATION SHEET -->
+          <div id="callModal" class="hidden absolute inset-0 z-30 flex items-end justify-center p-4" style="background: rgba(0,0,0,0.62); backdrop-filter: blur(6px);">
+            <div class="anim-slide w-full rounded-[28px] p-5 p-card space-y-4">
+              <div class="text-center space-y-1.5 pt-1">
+                <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center" style="background: var(--p-red-soft); color: var(--p-red);">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                </div>
+                <div class="text-[19px] font-semibold" style="color: var(--p-text);">Emergency Call 112</div>
+                <p class="text-[13px] leading-snug" style="color: var(--p-text-2);">
+                  112 works on any available cell tower—even without your carrier's signal.
+                </p>
+              </div>
+              <div class="space-y-2.5">
+                <button onclick="simulateCall112()" class="tap-scale w-full py-3.5 rounded-2xl text-[16px] font-semibold text-white" style="background: var(--p-red);">
+                  Dial 112 Now
+                </button>
+                <button onclick="closeCallSheet()" class="tap-scale w-full py-3 rounded-2xl text-[15px] font-medium p-pill">
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOAST BANNER -->
+          <div id="toast" class="hidden absolute top-14 left-5 right-5 z-40 px-4 py-2.5 rounded-2xl text-[13px] font-medium text-center shadow-lg" style="background: var(--p-surface-2); color: var(--p-text); border: 1px solid var(--p-border);"></div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: UX REVIEWER & SCREEN SWITCHER PANEL -->
+    <div class="flex-1 w-full max-w-md mx-auto lg:mx-0 space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h1 class="text-base font-semibold tracking-tight">Lantern — UI/UX Prototype</h1>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Apple-clean, calm, zero-clutter Android flow — tap inside the phone or jump to any screen state below.</p>
+          </div>
+          <div class="inline-flex rounded-xl p-1 border border-[var(--border)] bg-[var(--background)] text-xs shrink-0">
+            <button id="btnThemeDark" onclick="setPhoneTheme('dark')" class="px-2.5 py-1 rounded-lg font-medium transition">OLED Dark</button>
+            <button id="btnThemeLight" onclick="setPhoneTheme('light')" class="px-2.5 py-1 rounded-lg font-medium transition">Light</button>
+          </div>
+        </div>
+
+        <!-- Jump to Architecture States -->
+        <div class="space-y-2">
+          <div class="text-xs font-medium text-[var(--muted-foreground)] uppercase tracking-wider">Jump to Screen State</div>
+          <div class="grid grid-cols-1 gap-1.5">
+            <button onclick="goState('home_ask')" data-state="home_ask" class="state-btn text-left px-3.5 py-2.5 rounded-xl border border-[var(--border)] hover:bg-[var(--accent)]/40 transition flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold">1. User Message (Voice / Text)</div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">Calm home screen · tap mic, type, or pick a situation</div>
+              </div>
+              <span class="text-[11px] text-[var(--muted-foreground)]">→</span>
+            </button>
+
+            <button onclick="goState('preset_q')" data-state="preset_q" class="state-btn text-left px-3.5 py-2.5 rounded-xl border border-[var(--border)] hover:bg-[var(--accent)]/40 transition flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold">2. Preset Question (Yes / No / Unsure)</div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">Focused 1-question sheet with large thumb buttons</div>
+              </div>
+              <span class="text-[11px] text-[var(--muted-foreground)]">→</span>
+            </button>
+
+            <button onclick="goState('cards_critical')" data-state="cards_critical" class="state-btn text-left px-3.5 py-2.5 rounded-xl border border-[var(--border)] hover:bg-[var(--accent)]/40 transition flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold">3. Action Cards (Critical + Personal Checklists)</div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">SOS stop banner, checkable steps, live timer &amp; Home data</div>
+              </div>
+              <span class="text-[11px] text-[var(--muted-foreground)]">→</span>
+            </button>
+
+            <button onclick="goState('cards_calm')" data-state="cards_calm" class="state-btn text-left px-3.5 py-2.5 rounded-xl border border-[var(--border)] hover:bg-[var(--accent)]/40 transition flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold">4. Action Cards (Routine / Calm Outage)</div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">No red alarm fatigue · clean overnight readiness list</div>
+              </div>
+              <span class="text-[11px] text-[var(--muted-foreground)]">→</span>
+            </button>
+
+            <button onclick="goState('fallback')" data-state="fallback" class="state-btn text-left px-3.5 py-2.5 rounded-xl border border-[var(--border)] hover:bg-[var(--accent)]/40 transition flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold">5. Fallback (Quick Select + 112)</div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">Graceful recovery when input isn't understood — zero errors shown</div>
+              </div>
+              <span class="text-[11px] text-[var(--muted-foreground)]">→</span>
+            </button>
+
+            <button onclick="switchTab('home')" data-state="my_home" class="state-btn text-left px-3.5 py-2.5 rounded-xl border border-[var(--border)] hover:bg-[var(--accent)]/40 transition flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold">6. Local Data (My Home Tab)</div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">Edit People / Water / Insulin → Action Cards personalize live</div>
+              </div>
+              <span class="text-[11px] text-[var(--muted-foreground)]">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Design Principles Summary -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+        <div class="text-xs font-medium text-[var(--muted-foreground)] uppercase tracking-wider">Apple-Style UX Choices Applied</div>
+        <ul class="space-y-2 text-xs text-[var(--muted-foreground)] leading-relaxed">
+          <li class="flex gap-2"><span class="text-[var(--foreground)] font-semibold">•</span><span><strong class="text-[var(--foreground)]">Two tabs only</strong> (<code class="text-[11px]">Help</code> &amp; <code class="text-[11px]">My Home</code>) so a panicked user never hunts through menus.</span></li>
+          <li class="flex gap-2"><span class="text-[var(--foreground)] font-semibold">•</span><span><strong class="text-[var(--foreground)]">True OLED black</strong> default saves battery during a blackout; color appears strictly for meaning (Red = danger/112, Green = done/ready, Blue = primary tap).</span></li>
+          <li class="flex gap-2"><span class="text-[var(--foreground)] font-semibold">•</span><span><strong class="text-[var(--foreground)]">52px+ thumb targets</strong> on voice, Yes/No/Unsure, and checklists for dark rooms and cold hands.</span></li>
+          <li class="flex gap-2"><span class="text-[var(--foreground)] font-semibold">•</span><span><strong class="text-[var(--foreground)]">Zero technical friction:</strong> Fallback seamlessly turns into a clean Quick Select + 112 without ever showing an error message.</span></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // --- APP STATE (Pure UX + Local Data) ---
+    const state = {
+      phoneTheme: 'dark',
+      tab: 'help',
+      helpView: 'home_ask', // 'home_ask' | 'listening' | 'preset_q' | 'cards_critical' | 'cards_calm' | 'fallback'
+      userQuery: '',
+      qStep: 1,
+      selectedCardIds: ['BBK-CO-01', 'BBK-MED-04', 'BBK-WAT-06'],
+      checkedSteps: {},
+      expandedCard: 'BBK-CO-01',
+      boilTimerSec: 180,
+      boilRunning: false,
+      boilInterval: null,
+      // Local data (My Home) — live-personalizes Action Cards & Quick Situations!
+      home: {
+        people: 3,
+        vulnerable: true,
+        insulin: true,
+        waterLiters: 5,
+        batteryPct: 18,
+        tempC: 9,
+        plz: '10115 Berlin'
+      }
+    };
+
+    // --- SINGLE SOURCE OF TRUTH: LOCAL ACTION CARD DATABASE ---
+    // Quick Situations (Home), Fallback (Quick Select), and Action Cards all read from this catalog.
+    const CARD_DB = [
+      {
+        id: 'BBK-CO-01',
+        shortTitle: 'Indoor stove & CO',
+        shortSub: 'Gas or charcoal indoors',
+        tone: 'red',
+        critical: true,
+        immediateStop: 'Extinguish indoor stove or grill immediately and open all windows.',
+        call112Prompt: 'Call 112 if anyone feels dizzy or nauseous',
+        priority: () => 100,
+        title: () => 'Ventilate Immediately',
+        subtitle: () => 'Carbon monoxide risk · Open opposite windows',
+        steps: () => [
+          { id: 'co1', text: 'Turn off the camping stove or grill right now.' },
+          { id: 'co2', text: 'Open windows on opposite sides for cross-ventilation.' },
+          { id: 'co3', text: 'Step into fresh air and do not re-enter until fully aired.' }
+        ]
+      },
+      {
+        id: 'BBK-MED-04',
+        shortTitle: 'Medicine & insulin',
+        shortSub: 'Fridge cold-chain',
+        tone: 'amber',
+        critical: false,
+        priority: (h) => h.insulin ? 95 : 40,
+        title: () => 'Protect Refrigerated Medicine',
+        subtitle: (h) => `Room is ${h.tempC}°C · Keep fridge closed`,
+        steps: (h) => [
+          { id: 'in1', text: 'Keep the fridge door shut — stays cool ~4–6h unopened.' },
+          { id: 'in2', text: 'Move spare pens to an insulated bag with cool packs (never freeze).' },
+          { id: 'in3', text: `At ${h.tempC}°C room temp, unopened insulin stays usable short-term.` }
+        ]
+      },
+      {
+        id: 'BBK-HYP-05',
+        shortTitle: 'Freezing room',
+        shortSub: 'Stay warm safely',
+        tone: 'amber',
+        critical: false,
+        priority: (h) => h.tempC <= 13 ? 90 : 50,
+        title: () => 'Stay Warm in One Room',
+        subtitle: (h) => `Room is ${h.tempC}°C · Zero indoor flames`,
+        steps: (h) => [
+          { id: 't1', text: `Gather all ${h.people} people in the smallest interior room and shut doors.` },
+          { id: 't2', text: 'Layer blankets and sleeping bags; seal door drafts with towels.' },
+          { id: 't3', text: 'Never use gas stoves, grills, or candles to heat a room.' }
+        ]
+      },
+      {
+        id: 'BBK-WAT-06',
+        shortTitle: 'Water & boiling',
+        shortSub: 'Rationing & street pumps',
+        tone: 'green',
+        critical: false,
+        timer: true,
+        priority: (h) => h.waterLiters <= 6 ? 88 : 65,
+        title: (h, c) => `Water Plan · ~${c.waterHrs}h left`,
+        subtitle: (h) => `${h.waterLiters}L for ${h.people} ${h.people === 1 ? 'person' : 'people'} · Pump 4 min away`,
+        steps: (h, c) => [
+          { id: 'w1', text: `Ration 2L per person/day (${h.waterLiters}L lasts ~${c.waterHrs} hours).` },
+          { id: 'w2', text: 'Use Straßenbrunnen Chausseestr. (320 m) if tap pressure fails.' },
+          { id: 'w3', text: 'Boil pump water for 3 minutes outdoors before drinking.' }
+        ]
+      },
+      {
+        id: 'BBK-GEN-10',
+        shortTitle: 'Power just went out',
+        shortSub: 'First steps checklist',
+        tone: 'green',
+        critical: false,
+        priority: () => 85,
+        title: () => 'Overnight Blackout Checklist',
+        subtitle: (h, c) => `${h.people} people · ~${c.waterHrs}h water · ~${c.standbyHrs}h battery`,
+        steps: (h, c) => [
+          { id: 'r1', text: 'Keep fridge and freezer doors closed to preserve cold.' },
+          { id: 'r2', text: 'Unplug sensitive electronics against power-return surges.' },
+          { id: 'r3', text: `Keep phone in Airplane Mode (${h.batteryPct}% ≈ ${c.standbyHrs}h standby).` },
+          { id: 'r4', text: 'Check on elderly or vulnerable neighbors if safe.' }
+        ]
+      },
+      {
+        id: 'BBK-EL-03',
+        shortTitle: 'Flooded basement',
+        shortSub: 'Electrical safety',
+        tone: 'red',
+        critical: true,
+        immediateStop: 'Do not step into flooded areas or touch the fuse box.',
+        call112Prompt: 'Call 112 if water is rising near live outlets',
+        priority: () => 60,
+        title: () => 'Flooded Basement Isolation',
+        subtitle: () => 'High electrocution risk · Stay dry',
+        steps: () => [
+          { id: 'el1', text: 'Do not enter standing water anywhere near sockets or appliances.' },
+          { id: 'el2', text: 'Only flip the main breaker if it is completely dry and reachable safely.' },
+          { id: 'el3', text: 'Wait for emergency services or utility clearance before entering.' }
+        ]
+      },
+      {
+        id: 'BBK-GEN-02',
+        shortTitle: 'Generator safety',
+        shortSub: 'Balcony or garage risk',
+        tone: 'red',
+        critical: true,
+        immediateStop: 'Shut off the generator immediately—never run it on a balcony or in a garage.',
+        call112Prompt: 'Call 112 if anyone feels lightheaded',
+        priority: () => 55,
+        title: () => 'Generator Safe Clearance',
+        subtitle: () => 'Exhaust traps deadly fumes fast',
+        steps: () => [
+          { id: 'gn1', text: 'Turn the generator off and open nearby doors and windows.' },
+          { id: 'gn2', text: 'Move it at least 6 meters outdoors, away from vents and windows.' },
+          { id: 'gn3', text: 'Never refuel while the engine is still hot.' }
+        ]
+      },
+      {
+        id: 'BBK-PWR-08',
+        shortTitle: 'Medical device & power',
+        shortSub: 'Oxygen, CPAP & battery',
+        tone: 'red',
+        critical: true,
+        immediateStop: 'Prioritize backup medical power or move to the nearest 24h emergency hub.',
+        call112Prompt: 'Call 112 if backup oxygen or medical battery is critical',
+        priority: (h) => h.batteryPct <= 20 ? 78 : 52,
+        title: () => 'Medical & Battery Power',
+        subtitle: (h, c) => `Phone at ${h.batteryPct}% (~${c.standbyHrs}h in Airplane Mode)`,
+        steps: () => [
+          { id: 'pw1', text: 'Reserve powerbanks strictly for medical devices and emergency calls.' },
+          { id: 'pw2', text: 'Dim screen to minimum and keep Airplane Mode on between checks.' },
+          { id: 'pw3', text: 'Head to Notfall-Infopunkt Mitte (650 m) if device power runs low.' }
+        ]
+      },
+      {
+        id: 'BBK-FIRE-07',
+        shortTitle: 'Candles & fire',
+        shortSub: 'Safe blackout lighting',
+        tone: 'amber',
+        critical: false,
+        priority: () => 45,
+        title: () => 'Safe Blackout Lighting',
+        subtitle: () => 'Prevent fire in dark rooms',
+        steps: () => [
+          { id: 'fr1', text: 'Switch to flashlights or headlamps instead of open candles.' },
+          { id: 'fr2', text: 'Keep any flame away from curtains, paper, and children’s reach.' },
+          { id: 'fr3', text: 'If you smell gas, extinguish all flames, open windows, and leave.' }
+        ]
+      },
+      {
+        id: 'BBK-INF-09',
+        shortTitle: 'Nearby shelter & pump',
+        shortSub: 'Offline walking help',
+        tone: 'green',
+        critical: false,
+        priority: () => 48,
+        title: () => 'Nearest Help Points',
+        subtitle: (h) => `Cached offline for ${h.plz}`,
+        steps: () => [
+          { id: 'inf1', text: 'Water pump: Straßenbrunnen Chausseestr. (320 m · 4 min walk).' },
+          { id: 'inf2', text: '24h info & warmth: Notfall-Infopunkt Mitte (650 m · 8 min walk).' },
+          { id: 'inf3', text: 'Bring ID, essential medicines, and clean water containers.' }
+        ]
+      }
+    ];
+
+    function getCardById(id) {
+      return CARD_DB.find(c => c.id === id);
+    }
+
+    function getQuickSituationCards() {
+      return [...CARD_DB]
+        .sort((a, b) => b.priority(state.home) - a.priority(state.home))
+        .slice(0, 4);
+    }
+
+    function openCardFromDb(cardId) {
+      const card = getCardById(cardId);
+      if (!card) return;
+      const ids = [card.id];
+      if (card.id === 'BBK-CO-01' && state.home.insulin) ids.push('BBK-MED-04');
+      if (card.id === 'BBK-CO-01' || card.id === 'BBK-HYP-05') ids.push('BBK-WAT-06');
+      if (card.id === 'BBK-GEN-10' && state.home.tempC <= 14) ids.push('BBK-HYP-05');
+      state.selectedCardIds = [...new Set(ids)];
+      state.expandedCard = card.id;
+      state.tab = 'help';
+      state.helpView = card.critical ? 'cards_critical' : 'cards_calm';
+      render();
+    }
+
+    const NEARBY_HELP = [
+      { name: 'Straßenbrunnen Chausseestr.', type: 'Manual Water Pump', dist: '320 m · 4 min walk', status: 'Active', icon: 'water' },
+      { name: 'Notfall-Infopunkt Mitte', type: 'Emergency Info & Warmth', dist: '650 m · 8 min walk', status: '24h Hub', icon: 'hub' },
+      { name: 'Charité Notaufnahme', type: 'Hospital Emergency', dist: '1.1 km · 14 min walk', status: 'Open', icon: 'med' }
+    ];
+
+    function calcWaterHours() {
+      const ratePerHr = state.home.people * 0.0833 * (state.home.vulnerable ? 1.15 : 1);
+      return Math.max(1, Math.round(state.home.waterLiters / ratePerHr));
+    }
+
+    function calcStandbyHours() {
+      return Math.max(1, Math.round(state.home.batteryPct / 1.5));
+    }
+
+    function updateStatusBar() {
+      document.getElementById('statusBat').textContent = state.home.batteryPct + '%';
+      const fill = document.getElementById('statusBatFill');
+      fill.style.width = Math.max(8, state.home.batteryPct) + '%';
+      fill.style.background = state.home.batteryPct <= 15 ? 'var(--p-red)' : state.home.batteryPct <= 30 ? 'var(--p-amber)' : 'var(--p-green)';
+    }
+
+    function setPhoneTheme(mode) {
+      state.phoneTheme = mode;
+      const el = document.getElementById('phoneScreen');
+      el.classList.toggle('theme-dark', mode === 'dark');
+      el.classList.toggle('theme-light', mode === 'light');
+      syncControlStyles();
+    }
+
+    function syncControlStyles() {
+      const darkBtn = document.getElementById('btnThemeDark');
+      const lightBtn = document.getElementById('btnThemeLight');
+      const appDark = document.getElementById('appThemeDark');
+      const appLight = document.getElementById('appThemeLight');
+      if (state.phoneTheme === 'dark') {
+        darkBtn.className = 'px-2.5 py-1 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)]';
+        lightBtn.className = 'px-2.5 py-1 rounded-lg font-medium text-[var(--muted-foreground)]';
+        if (appDark && appLight) {
+          appDark.style.background = 'var(--p-surface-3)';
+          appDark.style.color = 'var(--p-text)';
+          appLight.style.background = 'transparent';
+          appLight.style.color = 'var(--p-text-3)';
+        }
+      } else {
+        lightBtn.className = 'px-2.5 py-1 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)]';
+        darkBtn.className = 'px-2.5 py-1 rounded-lg font-medium text-[var(--muted-foreground)]';
+        if (appDark && appLight) {
+          appLight.style.background = 'var(--p-surface-2)';
+          appLight.style.color = 'var(--p-text)';
+          appDark.style.background = 'transparent';
+          appDark.style.color = 'var(--p-text-3)';
+        }
+      }
+
+      const activeKey = state.tab === 'home' ? 'my_home' : state.helpView;
+      document.querySelectorAll('.state-btn').forEach(btn => {
+        const isActive = btn.dataset.state === activeKey;
+        btn.style.borderColor = isActive ? 'var(--primary)' : 'var(--border)';
+        btn.style.background = isActive ? 'color-mix(in srgb, var(--primary) 10%, transparent)' : 'transparent';
+      });
+
+      const tabHelp = document.getElementById('tab-help');
+      const tabHome = document.getElementById('tab-home');
+      tabHelp.style.color = state.tab === 'help' ? 'var(--p-blue)' : 'var(--p-text-3)';
+      tabHome.style.color = state.tab === 'home' ? 'var(--p-blue)' : 'var(--p-text-3)';
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      render();
+    }
+
+    function goState(view) {
+      state.tab = 'help';
+      state.helpView = view;
+      if (view === 'preset_q') {
+        state.userQuery = state.userQuery || "Power's out and it's freezing. We lit our small camping stove to warm the room.";
+        state.qStep = 1;
+      }
+      if (view === 'cards_critical') {
+        state.userQuery = state.userQuery || "Power out 18h, using camping stove indoors, dad's insulin warming up.";
+        state.selectedCardIds = ['BBK-CO-01', ...(state.home.insulin ? ['BBK-MED-04'] : []), 'BBK-WAT-06'];
+        state.expandedCard = 'BBK-CO-01';
+      }
+      if (view === 'cards_calm') {
+        state.userQuery = "Power went out 3 hours ago, everyone is fine. What should we do for the night?";
+        state.selectedCardIds = ['BBK-GEN-10', 'BBK-HYP-05'];
+        state.expandedCard = 'BBK-GEN-10';
+      }
+      render();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    // --- VOICE & TEXT INTERACTIONS ---
+    function startVoiceDemo() {
+      state.helpView = 'listening';
+      render();
+      setTimeout(() => {
+        if (state.helpView === 'listening') {
+          state.userQuery = "Power's out, it's 9 degrees inside so we turned on our small camping stove to warm up.";
+          state.qStep = 1;
+          state.helpView = 'preset_q';
+          render();
+        }
+      }, 1700);
+    }
+
+    function submitTextMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('msgInput');
+      const text = (input?.value || '').trim();
+      if (!text) return;
+      state.userQuery = text;
+      const lower = text.toLowerCase();
+      if (lower.includes('stove') || lower.includes('gas') || lower.includes('grill') || lower.includes('cold') || lower.includes('insulin')) {
+        state.qStep = 1;
+        state.helpView = 'preset_q';
+      } else if (lower.includes('flood') || lower.includes('basement') || lower.includes('keller')) {
+        openCardFromDb('BBK-EL-03');
+        return;
+      } else if (lower.includes('generator')) {
+        openCardFromDb('BBK-GEN-02');
+        return;
+      } else if (lower.includes('ok') || lower.includes('fine') || lower.includes('ready') || lower.includes('night') || lower.includes('water')) {
+        openCardFromDb('BBK-GEN-10');
+        return;
+      } else {
+        state.helpView = 'fallback';
+      }
+      render();
+    }
+
+    function answerPresetQuestion(ans) {
+      if (state.qStep === 1) {
+        if (ans === 'Yes' || ans === 'Unsure') {
+          openCardFromDb('BBK-CO-01');
+          return;
+        } else {
+          state.qStep = 2;
+        }
+      } else {
+        if (ans === 'Yes' || ans === 'Unsure') {
+          openCardFromDb(state.home.insulin ? 'BBK-MED-04' : 'BBK-HYP-05');
+          return;
+        } else {
+          openCardFromDb('BBK-GEN-10');
+          return;
+        }
+      }
+      render();
+    }
+
+    function toggleStep(id) {
+      state.checkedSteps[id] = !state.checkedSteps[id];
+      render();
+    }
+
+    function toggleBoilTimer() {
+      if (state.boilRunning) {
+        clearInterval(state.boilInterval);
+        state.boilRunning = false;
+      } else {
+        if (state.boilTimerSec <= 0) state.boilTimerSec = 180;
+        state.boilRunning = true;
+        state.boilInterval = setInterval(() => {
+          state.boilTimerSec--;
+          if (state.boilTimerSec <= 0) {
+            clearInterval(state.boilInterval);
+            state.boilRunning = false;
+            showToast('Water boiled for 3 minutes — safe once cooled.');
+          }
+          const el = document.getElementById('boilReadout');
+          if (el) el.textContent = formatTime(state.boilTimerSec);
+          else if (!state.boilRunning) render();
+        }, 1000);
+      }
+      render();
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function adjustHome(key, delta, min, max) {
+      state.home[key] = Math.min(max, Math.max(min, state.home[key] + delta));
+      updateStatusBar();
+      render();
+    }
+
+    function toggleHomeBool(key) {
+      state.home[key] = !state.home[key];
+      render();
+    }
+
+    function openCallSheet() {
+      document.getElementById('callModal').classList.remove('hidden');
+    }
+    function closeCallSheet() {
+      document.getElementById('callModal').classList.add('hidden');
+    }
+    function simulateCall112() {
+      closeCallSheet();
+      showToast('Opening Android dialer → 112');
+    }
+
+    // --- SCREEN RENDERERS ---
+    function renderHomeAsk() {
+      return `
+        <div class="anim-slide flex flex-col justify-between h-full pt-3 pb-4">
+          <div class="pt-1">
+            <h2 class="text-[28px] font-semibold tracking-tight leading-tight" style="color: var(--p-text);">How can I help?</h2>
+          </div>
+
+          <!-- Center Hero: Clean Apple-Style Voice Trigger -->
+          <div class="flex flex-col items-center justify-center py-6">
+            <button onclick="startVoiceDemo()" class="tap-scale relative w-28 h-28 rounded-full flex items-center justify-center shadow-lg" style="background: var(--p-blue); color: #fff;">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+              </svg>
+            </button>
+            <span class="text-[13px] font-medium mt-3.5" style="color: var(--p-text-2);">Tap to speak</span>
+          </div>
+
+          <!-- Clean Input Bar + Quick Situation Chips -->
+          <div class="space-y-4">
+            <form onsubmit="submitTextMessage(event)" class="flex items-center gap-2 p-1.5 pl-4 rounded-full p-card">
+              <input id="msgInput" type="text" placeholder="Describe your situation…" class="flex-1 bg-transparent text-[14px] outline-none" style="color: var(--p-text);" />
+              <button type="submit" class="tap-scale w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white" style="background: var(--p-blue);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              </button>
+            </form>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between px-1">
+                <span class="text-[11px] font-medium uppercase tracking-wider" style="color: var(--p-text-3);">Quick situations</span>
+                <button onclick="goState('fallback')" class="tap-scale text-[12px] font-medium" style="color: var(--p-blue);">All ${CARD_DB.length}</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                ${getQuickSituationCards().map(c => `
+                  <button onclick="openCardFromDb('${c.id}')" class="tap-scale p-card rounded-2xl px-3.5 py-3 text-left">
+                    <div class="text-[13px] font-medium truncate" style="color: var(--p-text);">${c.shortTitle}</div>
+                    <div class="text-[11px] mt-0.5 truncate" style="color: var(--p-text-2);">${c.shortSub}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderListening() {
+      return `
+        <div class="anim-slide flex flex-col items-center justify-center h-full text-center space-y-6 pb-8">
+          <div class="relative flex items-center justify-center">
+            <div class="voice-ring absolute w-28 h-28 rounded-full" style="background: var(--p-blue);"></div>
+            <div class="relative w-28 h-28 rounded-full flex items-center justify-center text-white" style="background: var(--p-blue);">
+              <div class="flex items-center gap-1.5 h-8">
+                <span class="wave-bar w-1.5 h-6 rounded-full bg-white" style="animation-delay: 0s;"></span>
+                <span class="wave-bar w-1.5 h-8 rounded-full bg-white" style="animation-delay: 0.15s;"></span>
+                <span class="wave-bar w-1.5 h-5 rounded-full bg-white" style="animation-delay: 0.3s;"></span>
+                <span class="wave-bar w-1.5 h-7 rounded-full bg-white" style="animation-delay: 0.45s;"></span>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-[20px] font-semibold" style="color: var(--p-text);">Listening…</div>
+            <p class="text-[14px] max-w-[240px]" style="color: var(--p-text-2);">“Power's out, it's 9 degrees inside so we turned on our small camping stove…”</p>
+          </div>
+          <button onclick="goState('home_ask')" class="tap-scale px-5 py-2.5 rounded-full text-[13px] font-medium p-pill">Cancel</button>
+        </div>
+      `;
+    }
+
+    function renderPresetQuestion() {
+      const q = state.qStep === 1
+        ? {
+            step: 'Question 1 of 2',
+            title: 'Is the stove or flame burning indoors or on a closed balcony?',
+            hint: 'Indoor gas or charcoal flames can build up invisible carbon monoxide within minutes.'
+          }
+        : {
+            step: 'Question 2 of 2',
+            title: 'Does anyone need refrigerated medicine or feel dizzy or shivering?',
+            hint: 'We’ll prioritize medical cold-chain and warmth steps for your household.'
+          };
+
+      return `
+        <div class="anim-slide flex flex-col justify-between h-full pt-2 pb-4">
+          <div class="space-y-4">
+            <button onclick="goState('home_ask')" class="tap-scale inline-flex items-center gap-1 text-[14px] font-medium" style="color: var(--p-blue);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              Start over
+            </button>
+
+            <!-- Compact quote of user's message -->
+            <div class="p-card rounded-2xl px-4 py-3 text-[13px] leading-snug" style="color: var(--p-text-2);">
+              “${state.userQuery}”
+            </div>
+
+            <!-- Focused Single Question Card -->
+            <div class="pt-3 space-y-2.5">
+              <div class="text-[12px] font-semibold uppercase tracking-wider" style="color: var(--p-blue);">${q.step}</div>
+              <h2 class="text-[24px] font-semibold tracking-tight leading-snug" style="color: var(--p-text);">${q.title}</h2>
+              <p class="text-[14px] leading-relaxed" style="color: var(--p-text-2);">${q.hint}</p>
+            </div>
+          </div>
+
+          <!-- Large Thumb-Friendly Yes / No / Unsure Buttons -->
+          <div class="space-y-2.5 pt-6">
+            <button onclick="answerPresetQuestion('Yes')" class="tap-scale w-full py-4 rounded-2xl text-[17px] font-semibold text-white" style="background: var(--p-blue);">
+              Yes
+            </button>
+            <button onclick="answerPresetQuestion('No')" class="tap-scale w-full py-4 rounded-2xl text-[17px] font-semibold p-card" style="color: var(--p-text);">
+              No
+            </button>
+            <button onclick="answerPresetQuestion('Unsure')" class="tap-scale w-full py-3.5 rounded-2xl text-[16px] font-medium" style="background: transparent; color: var(--p-text-2);">
+              Unsure
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChecklistCard(card) {
+      const doneCount = card.steps.filter(s => state.checkedSteps[s.id]).length;
+      const isOpen = state.expandedCard === card.id;
+      const badgeColor = card.tone === 'red' ? 'var(--p-red)' : card.tone === 'amber' ? 'var(--p-amber)' : 'var(--p-green)';
+      const badgeBg = card.tone === 'red' ? 'var(--p-red-soft)' : card.tone === 'amber' ? 'var(--p-amber-soft)' : 'var(--p-green-soft)';
+
+      return `
+        <div class="p-card rounded-[22px] overflow-hidden">
+          <button onclick="state.expandedCard = (state.expandedCard === '${card.id}' ? '' : '${card.id}'); render();" class="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[15px] font-semibold truncate" style="color: var(--p-text);">${card.title}</span>
+              </div>
+              <div class="text-[12px] mt-0.5 truncate" style="color: var(--p-text-2);">${card.subtitle}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums" style="background: ${badgeBg}; color: ${badgeColor};">
+                ${doneCount}/${card.steps.length}
+              </span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--p-text-3); transform: rotate(${isOpen ? 180 : 0}deg); transition: transform 0.2s;">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </div>
+          </button>
+
+          ${isOpen ? `
+            <div class="px-4 pb-4 pt-1 space-y-2.5 border-t" style="border-color: var(--p-border);">
+              ${card.steps.map(s => {
+                const checked = !!state.checkedSteps[s.id];
+                return `
+                  <button onclick="toggleStep('${s.id}')" class="tap-scale w-full flex items-start gap-3 py-1.5 text-left">
+                    <span class="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition"
+                      style="border-color: ${checked ? 'var(--p-green)' : 'var(--p-text-3)'}; background: ${checked ? 'var(--p-green)' : 'transparent'};">
+                      ${checked ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+                    </span>
+                    <span class="text-[14px] leading-snug ${checked ? 'line-through opacity-50' : ''}" style="color: var(--p-text);">${s.text}</span>
+                  </button>
+                `;
+              }).join('')}
+              ${card.timer ? `
+                <div class="pt-1">
+                  <button onclick="toggleBoilTimer()" class="tap-scale w-full py-2.5 px-3.5 rounded-xl flex items-center justify-between text-[13px] font-semibold" style="background: var(--p-surface-2); color: var(--p-text);">
+                    <span>${state.boilRunning ? 'Pause boil timer' : 'Start 3-min boil timer'}</span>
+                    <span id="boilReadout" class="tabular-nums font-mono" style="color: var(--p-blue);">${formatTime(state.boilTimerSec)}</span>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderActionCards() {
+      const calc = { waterHrs: calcWaterHours(), standbyHrs: calcStandbyHours() };
+      const rawCards = state.selectedCardIds.map(getCardById).filter(Boolean);
+      const cards = rawCards.map(c => ({
+        id: c.id,
+        title: c.title(state.home, calc),
+        subtitle: c.subtitle(state.home, calc),
+        tone: c.tone,
+        timer: !!c.timer,
+        steps: c.steps(state.home, calc)
+      }));
+      const criticalCard = rawCards.find(c => c.critical);
+
+      return `
+        <div class="anim-slide space-y-3.5 pt-1 pb-4">
+          <div class="flex items-center justify-between">
+            <button onclick="goState('home_ask')" class="tap-scale inline-flex items-center gap-1 text-[14px] font-medium" style="color: var(--p-blue);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              New message
+            </button>
+            <button onclick="switchTab('home')" class="tap-scale text-[12px] font-medium px-2.5 py-1 rounded-full p-pill">
+              ${state.home.people} ppl · ${state.home.waterLiters}L
+            </button>
+          </div>
+
+          ${criticalCard ? `
+            <!-- Apple Emergency SOS Immediate Action Banner -->
+            <div class="rounded-[24px] p-4 space-y-3 text-white" style="background: var(--p-red);">
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div>
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-white/80">Do This First</div>
+                  <div class="text-[16px] font-semibold leading-snug mt-0.5">${criticalCard.immediateStop}</div>
+                </div>
+              </div>
+              <button onclick="openCallSheet()" class="tap-scale w-full py-2.5 rounded-xl bg-white text-[14px] font-semibold" style="color: #D70015;">
+                ${criticalCard.call112Prompt || 'Call 112'}
+              </button>
+            </div>
+          ` : `
+            <div class="px-1">
+              <div class="text-[22px] font-semibold tracking-tight" style="color: var(--p-text);">Your Action Plan</div>
+              <div class="text-[13px] mt-0.5" style="color: var(--p-text-2);">Tailored to your household &amp; supplies.</div>
+            </div>
+          `}
+
+          <!-- Personal Checklists -->
+          <div class="space-y-2.5">
+            ${cards.map(renderChecklistCard).join('')}
+          </div>
+
+          <!-- Nearest Help Compact Card -->
+          <div class="p-card rounded-[22px] p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--p-blue);">Nearest Help · Offline</div>
+              <div class="text-[14px] font-semibold mt-0.5 truncate" style="color: var(--p-text);">${NEARBY_HELP[0].name}</div>
+              <div class="text-[12px]" style="color: var(--p-text-2);">${NEARBY_HELP[0].dist}</div>
+            </div>
+            <button onclick="switchTab('home')" class="tap-scale px-3.5 py-2 rounded-full text-[13px] font-semibold shrink-0" style="background: var(--p-surface-2); color: var(--p-blue);">
+              View all
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFallback() {
+      return `
+        <div class="anim-slide space-y-4 pt-2 pb-6">
+          <button onclick="goState('home_ask')" class="tap-scale inline-flex items-center gap-1 text-[14px] font-medium" style="color: var(--p-blue);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            Back
+          </button>
+
+          <div class="space-y-1">
+            <h2 class="text-[24px] font-semibold tracking-tight leading-tight" style="color: var(--p-text);">Pick what you need</h2>
+            <p class="text-[13px]" style="color: var(--p-text-2);">All ${CARD_DB.length} offline guides saved on your phone.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            ${CARD_DB.map(c => `
+              <button onclick="openCardFromDb('${c.id}')" class="tap-scale p-card rounded-[20px] p-3.5 text-left space-y-1">
+                <div class="text-[14px] font-semibold leading-snug" style="color: var(--p-text);">${c.shortTitle}</div>
+                <div class="text-[12px] leading-snug" style="color: var(--p-text-2);">${c.shortSub}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="pt-2">
+            <button onclick="openCallSheet()" class="tap-scale w-full py-4 rounded-2xl text-[16px] font-semibold text-white flex items-center justify-center gap-2" style="background: var(--p-red);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              Emergency · Call 112
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMyHome() {
+      const waterHrs = calcWaterHours();
+      const standbyHrs = calcStandbyHours();
+
+      return `
+        <div class="anim-slide space-y-5 pt-1 pb-6">
+          <div class="space-y-0.5">
+            <h2 class="text-[26px] font-semibold tracking-tight" style="color: var(--p-text);">My Home</h2>
+            <p class="text-[13px]" style="color: var(--p-text-2);">Stored locally · used to personalize your checklists.</p>
+          </div>
+
+          <!-- At-a-Glance Summary Strip -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-card rounded-[20px] p-3.5">
+              <div class="text-[11px] font-medium" style="color: var(--p-text-2);">Water lasts</div>
+              <div class="text-[22px] font-semibold tabular-nums mt-0.5" style="color: var(--p-text);">~${waterHrs}h</div>
+            </div>
+            <div class="p-card rounded-[20px] p-3.5">
+              <div class="text-[11px] font-medium" style="color: var(--p-text-2);">Battery standby</div>
+              <div class="text-[22px] font-semibold tabular-nums mt-0.5" style="color: var(--p-text);">~${standbyHrs}h</div>
+            </div>
+          </div>
+
+          <!-- Group 1: Household Profile (Apple Settings Inset Grouped Style) -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider px-2" style="color: var(--p-text-3);">Household Profile</div>
+            <div class="p-card rounded-[20px] divide-y" style="border-color: var(--p-border);">
+              <div class="px-4 py-3 flex items-center justify-between">
+                <span class="text-[14px] font-medium">People at home</span>
+                <div class="flex items-center gap-2.5">
+                  <button onclick="adjustHome('people', -1, 1, 10)" class="tap-scale w-8 h-8 rounded-full p-pill text-[16px] font-medium">−</button>
+                  <span class="w-5 text-center text-[15px] font-semibold tabular-nums">${state.home.people}</span>
+                  <button onclick="adjustHome('people', 1, 1, 10)" class="tap-scale w-8 h-8 rounded-full p-pill text-[16px] font-medium">+</button>
+                </div>
+              </div>
+              <div class="px-4 py-3 flex items-center justify-between" style="border-color: var(--p-border);">
+                <div>
+                  <div class="text-[14px] font-medium">Infant or elderly</div>
+                  <div class="text-[11px]" style="color: var(--p-text-2);">Adds extra cold &amp; water safety</div>
+                </div>
+                <button onclick="toggleHomeBool('vulnerable')" class="w-12 h-7 rounded-full p-0.5 transition" style="background: ${state.home.vulnerable ? 'var(--p-green)' : 'var(--p-surface-3)'};">
+                  <div class="w-6 h-6 rounded-full bg-white shadow transition-transform" style="transform: translateX(${state.home.vulnerable ? '20px' : '0px'});"></div>
+                </button>
+              </div>
+              <div class="px-4 py-3 flex items-center justify-between" style="border-color: var(--p-border);">
+                <div>
+                  <div class="text-[14px] font-medium">Refrigerated medicine</div>
+                  <div class="text-[11px]" style="color: var(--p-text-2);">e.g., insulin cold-chain alerts</div>
+                </div>
+                <button onclick="toggleHomeBool('insulin')" class="w-12 h-7 rounded-full p-0.5 transition" style="background: ${state.home.insulin ? 'var(--p-green)' : 'var(--p-surface-3)'};">
+                  <div class="w-6 h-6 rounded-full bg-white shadow transition-transform" style="transform: translateX(${state.home.insulin ? '20px' : '0px'});"></div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Group 2: Supplies -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider px-2" style="color: var(--p-text-3);">Supplies</div>
+            <div class="p-card rounded-[20px] divide-y" style="border-color: var(--p-border);">
+              <div class="px-4 py-3 flex items-center justify-between">
+                <span class="text-[14px] font-medium">Drinking water</span>
+                <div class="flex items-center gap-2.5">
+                  <button onclick="adjustHome('waterLiters', -1, 1, 50)" class="tap-scale w-8 h-8 rounded-full p-pill text-[16px] font-medium">−</button>
+                  <span class="w-10 text-center text-[15px] font-semibold tabular-nums">${state.home.waterLiters} L</span>
+                  <button onclick="adjustHome('waterLiters', 1, 1, 50)" class="tap-scale w-8 h-8 rounded-full p-pill text-[16px] font-medium">+</button>
+                </div>
+              </div>
+              <div class="px-4 py-3 flex items-center justify-between" style="border-color: var(--p-border);">
+                <span class="text-[14px] font-medium">Room temperature</span>
+                <div class="flex items-center gap-2.5">
+                  <button onclick="adjustHome('tempC', -1, 2, 24)" class="tap-scale w-8 h-8 rounded-full p-pill text-[16px] font-medium">−</button>
+                  <span class="w-10 text-center text-[15px] font-semibold tabular-nums">${state.home.tempC}°C</span>
+                  <button onclick="adjustHome('tempC', 1, 2, 24)" class="tap-scale w-8 h-8 rounded-full p-pill text-[16px] font-medium">+</button>
+                </div>
+              </div>
+              <div class="px-4 py-3 flex items-center justify-between" style="border-color: var(--p-border);">
+                <span class="text-[14px] font-medium">Phone battery</span>
+                <div class="flex items-center gap-2.5">
+                  <button onclick="adjustHome('batteryPct', -5, 5, 100)" class="tap-scale w-8 h-8 rounded-full p-pill text-[16px] font-medium">−</button>
+                  <span class="w-10 text-center text-[15px] font-semibold tabular-nums">${state.home.batteryPct}%</span>
+                  <button onclick="adjustHome('batteryPct', 5, 5, 100)" class="tap-scale w-8 h-8 rounded-full p-pill text-[16px] font-medium">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Group 3: Nearby Help (Offline Cached) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between px-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--p-text-3);">Nearby Help · ${state.home.plz}</span>
+            </div>
+            <div class="p-card rounded-[20px] overflow-hidden">
+              <!-- Minimal Offline Vector Map Preview -->
+              <div class="relative h-28 w-full overflow-hidden border-b" style="background: var(--p-surface-2); border-color: var(--p-border);">
+                <svg class="w-full h-full opacity-55" viewBox="0 0 320 112" fill="none">
+                  <path d="M0 32 L320 46 M0 78 L320 62 M84 0 L70 112 M192 0 L214 112 M268 0 L256 112" stroke="currentColor" stroke-width="2" style="color: var(--p-text-3);"/>
+                  <path d="M0 54 L140 58 L240 22 L320 26" stroke="currentColor" stroke-width="3.5" style="color: var(--p-text-3);"/>
+                </svg>
+                <!-- You marker -->
+                <div class="absolute left-[46%] top-[52%] -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border-2 border-white shadow" style="background: var(--p-blue);"></div>
+                <!-- Pump marker -->
+                <div class="absolute left-[66%] top-[34%] -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-full text-[10px] font-semibold text-white shadow" style="background: var(--p-green);">Pump · 4m</div>
+                <!-- Hub marker -->
+                <div class="absolute left-[24%] top-[30%] -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-full text-[10px] font-semibold text-white shadow" style="background: var(--p-amber);">Info · 8m</div>
+              </div>
+              <div class="divide-y" style="border-color: var(--p-border);">
+                ${NEARBY_HELP.map(h => `
+                  <div class="px-4 py-3 flex items-center justify-between gap-2" style="border-color: var(--p-border);">
+                    <div class="min-w-0">
+                      <div class="text-[14px] font-medium truncate" style="color: var(--p-text);">${h.name}</div>
+                      <div class="text-[12px]" style="color: var(--p-text-2);">${h.type} · ${h.dist}</div>
+                    </div>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0" style="background: var(--p-surface-2); color: var(--p-text-2);">${h.status}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const body = document.getElementById('screenBody');
+      if (state.tab === 'home') {
+        body.innerHTML = renderMyHome();
+      } else {
+        if (state.helpView === 'home_ask') body.innerHTML = renderHomeAsk();
+        else if (state.helpView === 'listening') body.innerHTML = renderListening();
+        else if (state.helpView === 'preset_q') body.innerHTML = renderPresetQuestion();
+        else if (state.helpView === 'cards_critical') body.innerHTML = renderActionCards(true);
+        else if (state.helpView === 'cards_calm') body.innerHTML = renderActionCards(false);
+        else if (state.helpView === 'fallback') body.innerHTML = renderFallback();
+      }
+      updateStatusBar();
+      syncControlStyles();
+    }
+
+    render();
+  </script>
+</body>
+</html>

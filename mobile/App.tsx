@@ -1,0 +1,317 @@
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  BackHandler,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import * as SQLite from "expo-sqlite";
+
+import seedCardsData from "./src/data/seedCards.json";
+import {
+  DEFAULT_LOCAL_PROFILE,
+  LanternOfflineBackend,
+  type EmergencyPlanCard,
+  type LocalUserProfile,
+  type ThemePreference,
+} from "./src";
+import {
+  initLanternSqlite,
+  SqliteCardPersistence,
+  SqliteKeyValueStorage,
+} from "./src/storage/sqliteAdapter";
+import { getTheme } from "./src/ui/theme";
+import { Header } from "./src/ui/components/Header";
+import { EmergencyCallModal } from "./src/ui/components/EmergencyCallModal";
+import { HelpHomeScreen } from "./src/ui/screens/HelpHomeScreen";
+import { DecisionTreeScreen } from "./src/ui/screens/DecisionTreeScreen";
+import { BrowseFallbackScreen } from "./src/ui/screens/BrowseFallbackScreen";
+import { ProfileSyncScreen } from "./src/ui/screens/ProfileSyncScreen";
+
+type TabKey = "help" | "profile";
+type HelpView = "home" | "tree" | "browse";
+
+const BUNDLED_CARDS = seedCardsData as unknown as EmergencyPlanCard[];
+
+function LanternShell() {
+  const [backend, setBackend] = useState<LanternOfflineBackend | null>(null);
+  const [profile, setProfile] = useState<LocalUserProfile>(
+    DEFAULT_LOCAL_PROFILE
+  );
+  const [tab, setTab] = useState<TabKey>("help");
+  const [helpView, setHelpView] = useState<HelpView>("home");
+  const [matchedCards, setMatchedCards] = useState<EmergencyPlanCard[]>([]);
+  const [activeCard, setActiveCard] = useState<EmergencyPlanCard | null>(null);
+  const [fallbackQuery, setFallbackQuery] = useState("");
+  const [isRouting, setIsRouting] = useState(false);
+  const [callModalVisible, setCallModalVisible] = useState(false);
+  const [pendingTelemetry, setPendingTelemetry] = useState(0);
+
+  // Boot offline backend with SQLite persistence (graceful in-memory fallback)
+  useEffect(() => {
+    let mounted = true;
+    async function boot() {
+      let instance: LanternOfflineBackend;
+      try {
+        const db = await SQLite.openDatabaseAsync("lantern.db");
+        await initLanternSqlite(db);
+        instance = new LanternOfflineBackend({
+          seedCards: BUNDLED_CARDS,
+          cardPersistence: new SqliteCardPersistence(db),
+          profileStorage: new SqliteKeyValueStorage(db),
+        });
+      } catch {
+        instance = new LanternOfflineBackend({
+          seedCards: BUNDLED_CARDS,
+        });
+      }
+      await instance.init();
+      if (!mounted) return;
+      setBackend(instance);
+      setProfile(instance.profile.getProfile());
+      setPendingTelemetry(instance.profile.getPendingTelemetry().length);
+    }
+    boot();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Android hardware back button handling
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (callModalVisible) {
+        setCallModalVisible(false);
+        return true;
+      }
+      if (tab === "profile") {
+        setTab("help");
+        return true;
+      }
+      if (helpView !== "home") {
+        setHelpView("home");
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [callModalVisible, tab, helpView]);
+
+  const theme = useMemo(() => getTheme(profile.theme), [profile.theme]);
+
+  const handleUpdateProfile = async (patch: Partial<LocalUserProfile>) => {
+    setProfile((prev) => ({ ...prev, ...patch }));
+    if (backend) {
+      const next = await backend.profile.updateProfile(patch);
+      setProfile(next);
+    }
+  };
+
+  const handleChangeTheme = (mode: ThemePreference) => {
+    handleUpdateProfile({ theme: mode });
+  };
+
+  const handleSubmitMessage = async (text: string) => {
+    if (!backend) return;
+    setIsRouting(true);
+    try {
+      const res = await backend.handleUserMessage(text);
+      if (res.status === "matched" && res.cards.length > 0) {
+        setMatchedCards(res.cards);
+        setActiveCard(res.cards[0]);
+        setHelpView("tree");
+        await backend.logCardSelection({
+          queryText: text,
+          predictedCardIds: res.cards.map((c) => c.card_id),
+          selectedCardId: res.cards[0].card_id,
+          latencyMs: res.latencyMs,
+        });
+        setPendingTelemetry(backend.profile.getPendingTelemetry().length);
+      } else {
+        setFallbackQuery(text);
+        setHelpView("browse");
+      }
+    } finally {
+      setIsRouting(false);
+    }
+  };
+
+  const handleOpenCard = (card: EmergencyPlanCard) => {
+    setMatchedCards([card]);
+    setActiveCard(card);
+    setTab("help");
+    setHelpView("tree");
+  };
+
+  if (!backend) {
+    return (
+      <SafeAreaView style={[styles.loadingWrap, { backgroundColor: theme.bg }]}>
+        <StatusBar style={theme.mode === "dark" ? "light" : "dark"} />
+        <ActivityIndicator size="small" color={theme.blue} />
+      </SafeAreaView>
+    );
+  }
+
+  const quickCards = backend.getQuickSituations(4);
+  const totalCards = backend.cards.listCards().length;
+
+  return (
+    <SafeAreaView
+      style={[styles.root, { backgroundColor: theme.bg }]}
+      edges={["top", "bottom"]}
+    >
+      <StatusBar style={theme.mode === "dark" ? "light" : "dark"} />
+
+      {/* Minimal Persistent Header */}
+      <Header
+        theme={theme}
+        emergencyNumber={profile.emergencyNumber}
+        onChangeTheme={handleChangeTheme}
+        onPressEmergency={() => setCallModalVisible(true)}
+      />
+
+      {/* Main Content Area */}
+      <View style={styles.content}>
+        {tab === "profile" ? (
+          <ProfileSyncScreen
+            theme={theme}
+            profile={profile}
+            cardCount={totalCards}
+            cardsVersion={backend.cards.getLatestVersion()}
+            pendingTelemetry={pendingTelemetry}
+            onUpdateProfile={handleUpdateProfile}
+          />
+        ) : helpView === "tree" && activeCard ? (
+          <DecisionTreeScreen
+            theme={theme}
+            matchedCards={matchedCards}
+            initialCard={activeCard}
+            emergencyNumber={profile.emergencyNumber}
+            onExit={() => setHelpView("home")}
+            onPressEmergency={() => setCallModalVisible(true)}
+            onSwitchCard={(c) => setActiveCard(c)}
+          />
+        ) : helpView === "browse" ? (
+          <BrowseFallbackScreen
+            theme={theme}
+            store={backend.cards}
+            initialQuery={fallbackQuery}
+            emergencyNumber={profile.emergencyNumber}
+            onBack={() => {
+              setFallbackQuery("");
+              setHelpView("home");
+            }}
+            onSelectCard={handleOpenCard}
+            onPressEmergency={() => setCallModalVisible(true)}
+          />
+        ) : (
+          <HelpHomeScreen
+            theme={theme}
+            quickCards={quickCards}
+            totalCardCount={totalCards}
+            isRouting={isRouting}
+            onSubmitMessage={handleSubmitMessage}
+            onSelectCard={handleOpenCard}
+            onBrowseAll={() => {
+              setFallbackQuery("");
+              setHelpView("browse");
+            }}
+          />
+        )}
+      </View>
+
+      {/* Minimal 2-Tab Bottom Bar */}
+      <View
+        style={[
+          styles.tabBar,
+          { backgroundColor: theme.tabBg, borderTopColor: theme.border },
+        ]}
+      >
+        <Pressable
+          onPress={() => setTab("help")}
+          style={styles.tabItem}
+        >
+          <Ionicons
+            name={tab === "help" ? "shield" : "shield-outline"}
+            size={22}
+            color={tab === "help" ? theme.blue : theme.text3}
+          />
+          <Text
+            style={[
+              styles.tabLabel,
+              { color: tab === "help" ? theme.blue : theme.text3 },
+            ]}
+          >
+            Help
+          </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => setTab("profile")}
+          style={styles.tabItem}
+        >
+          <Ionicons
+            name={tab === "profile" ? "person" : "person-outline"}
+            size={22}
+            color={tab === "profile" ? theme.blue : theme.text3}
+          />
+          <Text
+            style={[
+              styles.tabLabel,
+              { color: tab === "profile" ? theme.blue : theme.text3 },
+            ]}
+          >
+            Profile
+          </Text>
+        </Pressable>
+      </View>
+
+      {/* Emergency Call Confirmation Bottom Sheet */}
+      <EmergencyCallModal
+        visible={callModalVisible}
+        emergencyNumber={profile.emergencyNumber}
+        theme={theme}
+        onClose={() => setCallModalVisible(false)}
+      />
+    </SafeAreaView>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <LanternShell />
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  loadingWrap: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  content: { flex: 1 },
+  tabBar: {
+    flexDirection: "row",
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingTop: 8,
+    paddingBottom: 6,
+  },
+  tabItem: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 3,
+  },
+  tabLabel: {
+    fontSize: 11,
+    fontWeight: "600",
+  },
+});
