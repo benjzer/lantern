@@ -1,0 +1,15 @@
+{
+  "adapter_version": 2,
+  "distil_slm_id": "slm_lantern_smollm2_135m_v2",
+  "base_model_id": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "base_model_gguf_url": "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf",
+  "base_model_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "adapter_download_url": "/api/models/2/adapter",
+  "adapter_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  "adapter_size_bytes": 4194304,
+  "lora_rank": 16,
+  "eval_score": 0.91,
+  "system_prompt": "You are an offline first-response emergency router. Given a user's free-form description of an emergency situation, return ONLY a valid JSON object of the form {\"card_ids\": [\"<id1>\", ...]} listing 1 to 3 matching canonical card_ids from the approved emergency taxonomy, ordered from most urgent/relevant to least. Return {\"card_ids\": []} only if the input is clearly not an emergency.",
+  "cards_version_trained_on": 2,
+  "created_at": "2026-11-28T12:00:00Z"
+}

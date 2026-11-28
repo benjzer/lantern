@@ -1,0 +1,94 @@
+{
+  "card_id": "poisoning-ingestion",
+  "version": 1,
+  "title": "Swallowed Poison or Medication Overdose",
+  "category": "toxicology_bites",
+  "severity": "high",
+  "summary": "Safe first response when someone swallows a household chemical, toxin, plant, or excess/wrong medication.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "swallowed poison",
+    "ate bleach",
+    "child drank cleaner",
+    "pill overdose",
+    "toxic ingestion",
+    "poisoning",
+    "detergent pod",
+    "wrong medication",
+    "drank chemical",
+    "poison control"
+  ],
+  "do_not": [
+    "Do not induce vomiting — corrosive chemicals burn the throat and airway a second time coming back up.",
+    "Do not give syrup of ipecac, activated charcoal, salt water, or home remedies unless explicitly instructed by Poison Control or EMS.",
+    "Do not throw away the product bottle, pill container, or packaging — doctors need the exact ingredients."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_critical_signs",
+    "nodes": {
+      "check_critical_signs": {
+        "id": "check_critical_signs",
+        "type": "question",
+        "headline": "Check Breathing & Alertness First",
+        "instruction": "Check the person right away. Are they unresponsive, drowsy, struggling to breathe, having a seizure, or showing burns, drooling, or blisters around the mouth?",
+        "options": [
+          { "label": "Yes — severe or life-threatening symptoms", "next_node_id": "call_911_critical", "style": "danger" },
+          { "label": "No — awake, alert, breathing normally", "next_node_id": "gather_info_call_poison", "style": "primary" }
+        ]
+      },
+      "call_911_critical": {
+        "id": "call_911_critical",
+        "type": "action",
+        "headline": "Call 911 / 112 Immediately",
+        "instruction": "Call 911 / 112 right now. If they are unresponsive and NOT breathing, start hands-only CPR (avoid mouth-to-mouth if toxic chemical residue is on the mouth). If unresponsive but breathing, place them on their side in the recovery position.",
+        "call_emergency_prompt": true,
+        "options": [
+          { "label": "Airway protected / waiting for EMS", "next_node_id": "preserve_evidence_wait", "style": "primary" }
+        ]
+      },
+      "gather_info_call_poison": {
+        "id": "gather_info_call_poison",
+        "type": "question",
+        "headline": "Call Poison Control with Container Ready",
+        "instruction": "Call Poison Control immediately (US: 1-800-222-1222; UK: 111; or local emergency number). Have ready: the container label, estimated amount swallowed, time ingested, and the person's age and weight. What was swallowed?",
+        "options": [
+          { "label": "Household chemical, cleaner, battery, or caustic", "next_node_id": "chemical_ingestion_care", "style": "danger" },
+          { "label": "Medication, pills, vitamins, or unknown plant", "next_node_id": "preserve_evidence_wait", "style": "primary" }
+        ]
+      },
+      "chemical_ingestion_care": {
+        "id": "chemical_ingestion_care",
+        "type": "terminal",
+        "headline": "Wipe Mouth, Do Not Induce Vomiting",
+        "instruction": "Gently wipe any remaining chemical from around the mouth with a damp cloth and have the person rinse their mouth and spit it out. Do NOT make them vomit. Only give small sips of water or milk if Poison Control or EMS specifically tells you to. If a button battery was swallowed, go to the ER immediately.",
+        "warning": "Button batteries and drain cleaners cause severe internal burns within 2 hours.",
+        "options": []
+      },
+      "preserve_evidence_wait": {
+        "id": "preserve_evidence_wait",
+        "type": "terminal",
+        "headline": "Follow Poison Control & Save the Container",
+        "instruction": "Keep the person calm, seated or lying on their side, and follow Poison Control or EMS instructions exactly. Save the original container, pill bottle, or leftover substance to show doctors. Monitor closely — call 911 / 112 immediately if drowsiness, confusion, vomiting, or breathing difficulty starts.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "America's Poison Centers — Poison Help",
+      "url": "https://poisoncenters.org/prevention",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "CDC — Poisoning First Aid",
+      "url": "https://www.cdc.gov/niosh/topics/firstaid/",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "NHS — Poisoning",
+      "url": "https://www.nhs.uk/conditions/poisoning/",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "updated_at": "2026-11-28T00:00:00Z"
+}

@@ -1,0 +1,102 @@
+{
+  "card_id": "spinal-neck-injury",
+  "version": 1,
+  "title": "Suspected Spinal or Neck Injury",
+  "category": "trauma_bleeding",
+  "severity": "critical",
+  "summary": "Immediate head-and-neck stabilization after a high-impact fall, crash, diving accident, or back pain with numbness or weakness.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "spinal injury",
+    "broken neck",
+    "broken back",
+    "cant feel legs",
+    "numbness after fall",
+    "diving accident",
+    "neck pain crash",
+    "paralyzed",
+    "spine trauma",
+    "fell off roof"
+  ],
+  "do_not": [
+    "Do not move, lift, or sit the person up unless they face immediate life-threatening danger like fire.",
+    "Do not try to straighten a twisted neck or remove a motorcycle/sports helmet unless needed for airway access.",
+    "Do not ask the person to nod or shake their head to answer questions."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_scene_and_call",
+    "nodes": {
+      "check_scene_and_call": {
+        "id": "check_scene_and_call",
+        "type": "action",
+        "headline": "Call 911 / 112 & Keep Person Still",
+        "instruction": "Confirm scene safety and call 911 / 112 immediately on speakerphone. Reassure the person calmly: 'Do not move your head or neck—look straight ahead and answer with your voice only.'",
+        "call_emergency_prompt": true,
+        "options": [
+          { "label": "Person is awake & breathing", "next_node_id": "stabilize_head", "style": "primary" },
+          { "label": "Person is unresponsive", "next_node_id": "unresponsive_check", "style": "danger" }
+        ]
+      },
+      "stabilize_head": {
+        "id": "stabilize_head",
+        "type": "action",
+        "headline": "Hold Head & Neck Still in Place",
+        "instruction": "Kneel above the person's head. Place your hands gently on both sides of their head to hold the head and neck completely still in the exact position found. Do not pull on the neck or force it straight.",
+        "warning": "Leave helmets on unless you must access the airway for vomiting or stopped breathing.",
+        "options": [
+          { "label": "Breathing steady — hold until EMS", "next_node_id": "hold_until_ems", "style": "primary" },
+          { "label": "Starts vomiting or stops breathing", "next_node_id": "unresponsive_check", "style": "danger" }
+        ]
+      },
+      "unresponsive_check": {
+        "id": "unresponsive_check",
+        "type": "question",
+        "headline": "Check Breathing Without Twisting Neck",
+        "instruction": "Steady the head while watching the chest for 5–10 seconds. Is the person breathing normally, choking on vomit, or not breathing at all?",
+        "options": [
+          { "label": "NOT breathing or only gasping", "next_node_id": "spinal_cpr", "style": "danger" },
+          { "label": "Vomiting / airway blocked", "next_node_id": "log_roll_airway", "style": "danger" },
+          { "label": "Breathing normally", "next_node_id": "stabilize_head", "style": "primary" }
+        ]
+      },
+      "log_roll_airway": {
+        "id": "log_roll_airway",
+        "type": "action",
+        "headline": "Log-Roll Together to Clear Airway",
+        "instruction": "A clear airway always comes first. With helpers if available—one person solely holding the head and neck aligned—gently roll the person onto their side as a single straight unit so the head, neck, and spine turn together and fluid drains out.",
+        "options": [
+          { "label": "Airway clear & breathing — hold steady", "next_node_id": "hold_until_ems", "style": "primary" },
+          { "label": "Breathing stops", "next_node_id": "spinal_cpr", "style": "danger" }
+        ]
+      },
+      "spinal_cpr": {
+        "id": "spinal_cpr",
+        "type": "terminal",
+        "headline": "Life First — Start CPR Immediately",
+        "instruction": "If they are not breathing, saving life takes priority over spinal movement. Carefully position them flat on their back while minimizing neck twisting, ensure 911 / 112 and an AED are coming, and start chest compressions (100–120/min) immediately.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "hold_until_ems": {
+        "id": "hold_until_ems",
+        "type": "terminal",
+        "headline": "Maintain Support Until Paramedics Take Over",
+        "instruction": "Do not release head support until EMS secures the spine. Have a helper cover the person with a blanket to keep warm and control any external bleeding without shifting the spine. Report any numbness, tingling, or weakness to paramedics.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "American Red Cross — Head, Neck & Spinal Injuries",
+      "url": "https://www.redcross.org/take-a-class/first-aid/first-aid-steps",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "NHS — First Aid Advice",
+      "url": "https://www.nhs.uk/conditions/first-aid/",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "updated_at": "2026-11-28T00:00:00Z"
+}

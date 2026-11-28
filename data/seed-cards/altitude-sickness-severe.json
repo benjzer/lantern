@@ -1,0 +1,88 @@
+{
+  "card_id": "altitude-sickness-severe",
+  "version": 1,
+  "title": "Severe Altitude Sickness (HAPE / HACE)",
+  "category": "environmental_exposure",
+  "severity": "high",
+  "summary": "Emergency action for high-altitude brain swelling (HACE) or lung fluid (HAPE) causing confusion, loss of balance, or breathlessness at rest.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "altitude sickness",
+    "HAPE",
+    "HACE",
+    "mountain sickness",
+    "high elevation",
+    "pink frothy sputum",
+    "stumbling mountain",
+    "AMS",
+    "cannot breathe altitude",
+    "hypoxia mountain"
+  ],
+  "do_not": [
+    "Do not continue ascending or sleep at a higher altitude when any altitude sickness symptoms are present.",
+    "Do not leave a sick climber alone or let them descend unassisted.",
+    "Do not wait until morning to descend if confusion, stumbling, or resting shortness of breath develops."
+  ],
+  "decision_tree": {
+    "root_node_id": "assess_red_flags",
+    "nodes": {
+      "assess_red_flags": {
+        "id": "assess_red_flags",
+        "type": "question",
+        "headline": "Check for Brain or Lung Swelling Signs",
+        "instruction": "At high elevation (>2,500 m / 8,000 ft), check for HACE (confusion, slurred speech, staggering or unable to walk heel-to-toe, severe drowsiness) or HAPE (shortness of breath at rest, wet rattling cough, pink frothy sputum, blue lips). Are ANY of these present?",
+        "options": [
+          { "label": "Yes — confusion, stumbling, or resting breathlessness", "next_node_id": "descend_immediately", "style": "danger" },
+          { "label": "No — headache, nausea, fatigue, dizziness only", "next_node_id": "mild_ams_management", "style": "primary" }
+        ]
+      },
+      "descend_immediately": {
+        "id": "descend_immediately",
+        "type": "action",
+        "headline": "Call Rescue & Descend Immediately",
+        "instruction": "Alert mountain rescue / 911 / 112 right away. Begin immediate descent of at least 300–1,000 meters (1,000–3,000 feet) — going down is the #1 life-saving treatment. Assist or carry the person to minimize their exertion, and never leave them alone.",
+        "call_emergency_prompt": true,
+        "warning": "HAPE and HACE can become fatal within hours if the person stays at altitude.",
+        "options": [
+          { "label": "Descent is underway or completed", "next_node_id": "descent_and_oxygen_care", "style": "primary" },
+          { "label": "Trapped by weather/terrain — cannot descend now", "next_node_id": "trapped_stabilize", "style": "danger" }
+        ]
+      },
+      "descent_and_oxygen_care": {
+        "id": "descent_and_oxygen_care",
+        "type": "terminal",
+        "headline": "Keep Descending, Give Oxygen & Get Hospital Care",
+        "instruction": "Continue descending until symptoms clearly improve. Give supplemental oxygen if available. Keep the person warm (cold raises lung pressure), sit them propped upright if short of breath, and transport to emergency medical care. Only use prescription altitude medications (dexamethasone/nifedipine) if prescribed and trained.",
+        "options": []
+      },
+      "trapped_stabilize": {
+        "id": "trapped_stabilize",
+        "type": "terminal",
+        "headline": "Stabilize While Waiting for Safe Descent",
+        "instruction": "Contact mountain rescue with exact GPS coordinates. Give supplemental oxygen or use a portable hyperbaric chamber (Gamow bag) if available. Keep the person warm, resting upright if coughing/breathless, and closely monitored. Begin descending at the very first safe window.",
+        "warning": "Oxygen and medications buy time only — they do not replace descent.",
+        "options": []
+      },
+      "mild_ams_management": {
+        "id": "mild_ams_management",
+        "type": "terminal",
+        "headline": "Stop Ascending, Rest & Monitor Closely",
+        "instruction": "Do NOT climb higher or sleep at a higher camp. Rest, drink fluids, avoid alcohol or sleeping pills, and take standard pain relief (such as ibuprofen) for headache. Re-check balance and breathing regularly — if symptoms worsen or fail to improve within 24 hours, descend immediately.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "CDC Yellow Book — High-Elevation Travel & Altitude Illness",
+      "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-elevation-travel-and-altitude-illness.html",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "NHS — Altitude Sickness",
+      "url": "https://www.nhs.uk/conditions/altitude-sickness/",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "updated_at": "2026-11-28T00:00:00Z"
+}

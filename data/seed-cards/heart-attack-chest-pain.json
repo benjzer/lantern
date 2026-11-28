@@ -1,0 +1,113 @@
+{
+  "card_id": "heart-attack-chest-pain",
+  "version": 1,
+  "title": "Suspected Heart Attack / Chest Pain",
+  "category": "cardiac_respiratory",
+  "severity": "critical",
+  "summary": "Immediate first aid for chest pressure, pain spreading to arm, jaw, or back, cold sweats, nausea, or shortness of breath.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "heart attack",
+    "chest pain",
+    "chest pressure",
+    "left arm pain",
+    "jaw pain",
+    "crushing chest",
+    "tight chest",
+    "cold sweat",
+    "aspirin heart",
+    "nitroglycerin"
+  ],
+  "do_not": [
+    "Do not let the person drive themselves or walk around—wait for an ambulance.",
+    "Do not give aspirin if the person is allergic, under 18, actively bleeding, or told not to take it.",
+    "Do not give someone else's prescription nitroglycerin."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_responsiveness",
+    "nodes": {
+      "check_responsiveness": {
+        "id": "check_responsiveness",
+        "type": "question",
+        "headline": "Check Alertness & Breathing",
+        "instruction": "Confirm whether the person is awake and breathing normally. Heart attack symptoms include chest squeezing, fullness, or pain spreading to the arm, shoulder, neck, jaw, or back, plus sweating, nausea, or shortness of breath.",
+        "options": [
+          { "label": "Awake & breathing", "next_node_id": "call_and_rest", "style": "primary" },
+          { "label": "Collapsed / not breathing normally", "next_node_id": "start_cpr_now", "style": "danger" }
+        ]
+      },
+      "call_and_rest": {
+        "id": "call_and_rest",
+        "type": "action",
+        "headline": "Call 911 / 112 & Rest Upright",
+        "instruction": "Call emergency services immediately on speakerphone—paramedics can begin lifesaving treatment on arrival. Help the person sit in a comfortable half-sitting position with knees bent and back supported. Loosen tight clothing around the neck and chest.",
+        "call_emergency_prompt": true,
+        "options": [
+          { "label": "Check aspirin & nitroglycerin", "next_node_id": "check_medications", "style": "primary" },
+          { "label": "Person collapses / stops breathing", "next_node_id": "start_cpr_now", "style": "danger" }
+        ]
+      },
+      "check_medications": {
+        "id": "check_medications",
+        "type": "question",
+        "headline": "Check Aspirin or Prescribed Nitroglycerin",
+        "instruction": "Ask the dispatcher or person: Can they safely chew aspirin (adult, awake, no aspirin allergy, no stomach ulcer/bleeding disorder)? Or do they carry their own prescribed nitroglycerin for chest pain?",
+        "options": [
+          { "label": "Safe to give adult aspirin", "next_node_id": "give_aspirin", "style": "primary" },
+          { "label": "Has own prescribed nitroglycerin", "next_node_id": "assist_nitro", "style": "secondary" },
+          { "label": "Neither available or unsure", "next_node_id": "monitor_wait_ems", "style": "secondary" }
+        ]
+      },
+      "give_aspirin": {
+        "id": "give_aspirin",
+        "type": "action",
+        "headline": "Chew 1 Regular Aspirin (325 mg)",
+        "instruction": "Give 1 regular uncoated adult aspirin (325 mg) or 2 to 4 low-dose baby aspirin (81 mg each). Have the person CHEW the tablets thoroughly before swallowing with a small sip of water so it absorbs rapidly.",
+        "warning": "Skip aspirin if allergic, unsure, or advised against it by emergency dispatch.",
+        "options": [
+          { "label": "Continue monitoring for EMS", "next_node_id": "monitor_wait_ems", "style": "primary" },
+          { "label": "Person collapses / stops breathing", "next_node_id": "start_cpr_now", "style": "danger" }
+        ]
+      },
+      "assist_nitro": {
+        "id": "assist_nitro",
+        "type": "action",
+        "headline": "Assist with Prescribed Nitroglycerin",
+        "instruction": "Keep the person seated (nitroglycerin can drop blood pressure and cause fainting). Help them place their own prescribed nitroglycerin tablet or spray under the tongue exactly as prescribed by their doctor.",
+        "warning": "Never give nitroglycerin if they recently took erectile dysfunction medications (e.g., sildenafil/tadalafil).",
+        "options": [
+          { "label": "Continue monitoring for EMS", "next_node_id": "monitor_wait_ems", "style": "primary" },
+          { "label": "Person collapses / stops breathing", "next_node_id": "start_cpr_now", "style": "danger" }
+        ]
+      },
+      "monitor_wait_ems": {
+        "id": "monitor_wait_ems",
+        "type": "terminal",
+        "headline": "Stay Calm, Unlock Door & Fetch AED",
+        "instruction": "Keep the person resting calmly and never leave them alone. Send a bystander to unlock the front door and bring an AED if one is nearby. Watch breathing constantly—if they lose consciousness and stop breathing normally, begin CPR immediately.",
+        "options": []
+      },
+      "start_cpr_now": {
+        "id": "start_cpr_now",
+        "type": "terminal",
+        "headline": "Start Chest Compressions & Use AED",
+        "instruction": "Lay the person flat on their back on a firm surface, confirm 911 / 112 is called, and send for an AED. Push hard and fast in the center of the chest (5–6 cm deep, 100–120 pushes/min) continuously until EMS takes over or normal breathing returns.",
+        "call_emergency_prompt": true,
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "American Heart Association — Warning Signs of a Heart Attack",
+      "url": "https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "NHS — Heart Attack First Aid",
+      "url": "https://www.nhs.uk/conditions/heart-attack/",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "updated_at": "2026-11-28T00:00:00Z"
+}

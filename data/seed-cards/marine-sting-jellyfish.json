@@ -1,0 +1,96 @@
+{
+  "card_id": "marine-sting-jellyfish",
+  "version": 1,
+  "title": "Jellyfish or Marine Envenomation",
+  "category": "toxicology_bites",
+  "severity": "moderate",
+  "summary": "Safe decontamination and hot-water pain relief for jellyfish stings, stingray barbs, sea urchins, and venomous marine creatures.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "jellyfish sting",
+    "stingray",
+    "sea urchin",
+    "man of war",
+    "box jellyfish",
+    "ocean sting",
+    "tentacles",
+    "venomous fish",
+    "beach sting",
+    "marine sting"
+  ],
+  "do_not": [
+    "Do not rinse jellyfish stings with fresh water, urine, or rubbing alcohol — these trigger stinging cells to fire more venom.",
+    "Do not rub the sting with sand or a dry towel, and do not touch tentacles with bare hands.",
+    "Do not pull out a deeply embedded stingray barb from the chest, abdomen, or neck — stabilize it for EMS."
+  ],
+  "decision_tree": {
+    "root_node_id": "exit_water_check_severe",
+    "nodes": {
+      "exit_water_check_severe": {
+        "id": "exit_water_check_severe",
+        "type": "question",
+        "headline": "Exit Water & Check for Severe Reaction",
+        "instruction": "Get the person safely out of the water right away. Are they having trouble breathing, throat or lip swelling, chest pain, severe dizziness, muscle spasms, collapse, stings over a large body area, or a suspected tropical box jellyfish or blue-ringed octopus sting?",
+        "options": [
+          { "label": "Yes — breathing trouble, collapse, or dangerous species", "next_node_id": "marine_emergency_911", "style": "danger" },
+          { "label": "No — awake with localized pain or rash", "next_node_id": "identify_marine_creature", "style": "primary" }
+        ]
+      },
+      "marine_emergency_911": {
+        "id": "marine_emergency_911",
+        "type": "terminal",
+        "headline": "Call 911 / 112 & Support Breathing",
+        "instruction": "Call 911 / 112 or alert lifeguards immediately. Keep the person lying still. Use an epinephrine auto-injector if allergic anaphylaxis is suspected. For tropical box jellyfish, douse generously with vinegar while awaiting EMS. Start CPR immediately if they stop breathing.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "identify_marine_creature": {
+        "id": "identify_marine_creature",
+        "type": "question",
+        "headline": "Identify Type of Marine Injury",
+        "instruction": "Look closely at the wound without touching bare tentacles. What caused the sting?",
+        "options": [
+          { "label": "Jellyfish or Portuguese man-of-war sting", "next_node_id": "jellyfish_decontaminate", "style": "primary" },
+          { "label": "Stingray barb, sea urchin, or venomous fish spine", "next_node_id": "spine_hot_water_soak", "style": "primary" }
+        ]
+      },
+      "jellyfish_decontaminate": {
+        "id": "jellyfish_decontaminate",
+        "type": "action",
+        "headline": "Rinse with Vinegar or Seawater & Remove Tentacles",
+        "instruction": "Rinse the stung area generously with household vinegar for at least 30 seconds (or seawater if no vinegar is available — NEVER fresh water). Carefully pluck off any remaining visible tentacles using tweezers, gloved fingers, or the edge of a plastic card without scraping harshly.",
+        "warning": "Fresh water causes un-fired nematocysts to discharge more venom.",
+        "options": [
+          { "label": "Tentacles removed — relieve sting pain", "next_node_id": "hot_water_pain_relief", "style": "primary" }
+        ]
+      },
+      "hot_water_pain_relief": {
+        "id": "hot_water_pain_relief",
+        "type": "terminal",
+        "headline": "Immerse in Hot (Not Scalding) Water",
+        "instruction": "Soak the stung area in hot water (40–45°C / 104–113°F — test first on uninjured skin so it does not scald) for 20 to 45 minutes to deactivate heat-sensitive venom and ease pain. Seek medical care if pain stays severe, the sting involves the eyes or face, or signs of infection appear.",
+        "options": []
+      },
+      "spine_hot_water_soak": {
+        "id": "spine_hot_water_soak",
+        "type": "terminal",
+        "headline": "Control Bleeding, Hot-Water Soak & Medical Care",
+        "instruction": "Control any heavy bleeding with direct pressure. Rinse the wound with clean water and remove only loose surface spines (never pull deeply embedded barbs from torso or neck). Soak the limb in hot (not scalding) water (40–45°C / 104–113°F) for 30 to 90 minutes to break down venom, then seek prompt medical care for wound cleaning, X-ray, and tetanus update.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "NHS — Jellyfish and Other Sea Creature Stings",
+      "url": "https://www.nhs.uk/conditions/jellyfish-and-other-sea-creature-stings/",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "American Red Cross — Jellyfish Sting First Aid",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/jellyfish-stings",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "updated_at": "2026-11-28T00:00:00Z"
+}

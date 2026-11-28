@@ -31,8 +31,9 @@ This repository is structured as a **single contract-first monorepo** designed f
 lantern/
 ├── contracts/                  # Frozen shared schemas, canonical taxonomy & OpenAPI spec
 │   ├── card.schema.json        # JSON Schema (Draft 2020-12) for cards & decision trees
-│   ├── taxonomy.json           # Canonical list of 48 English first-response card_ids
-│   └── sync.openapi.yaml       # REST API contract for incremental sync & admin endpoints
+│   ├── taxonomy.json           # Canonical list of 50 English first-response card_ids
+│   ├── sync.openapi.yaml       # REST API contract for incremental sync & admin endpoints
+│   └── examples/               # Sample sync, model-release, Tavily, telemetry & routing fixtures
 ├── data/                       # Curated English emergency cards & validator
 │   ├── seed-cards/             # One JSON file per canonical card_id
 │   └── scripts/validate_cards.py
@@ -57,7 +58,7 @@ lantern/
    - Each teammate owns a separate top-level folder (`mobile/`, `ml/`, `server/`, `data/`+`contracts/`+`.github/`), so everyone can work on parallel branches without stepping on each other's files.
 
 2. **Contract-First `contracts/` Folder Frozen in Hours 0–2**
-   - `contracts/taxonomy.json` fixes the canonical kebab-case `card_id` slugs upfront (48 core English first-response situations across 9 categories). This lets **ML** start Distil Labs synthetic data generation immediately without waiting for all 48 decision trees to be authored.
+   - `contracts/taxonomy.json` fixes the canonical kebab-case `card_id` slugs upfront (50 core English first-response situations across 9 categories). This lets **ML** start Distil Labs synthetic data generation immediately without waiting for all 50 decision trees to be authored.
    - `contracts/card.schema.json` enforces a strict decision-tree graph structure (`root_node_id`, typed `question`/`action`/`terminal` nodes, `warning`, `timer_seconds`, `call_emergency_prompt`) so **Mobile** can build the interactive stepper against real seed cards on Hour 1.
    - `contracts/sync.openapi.yaml` locks the incremental sync protocol (`GET /api/sync?cards_version=X&adapter_version=Y`) so **Backend** and **Mobile** integrate cleanly.
 
@@ -68,7 +69,7 @@ lantern/
    - Distil Labs natively supports `SmolLM2-135M-Instruct` and always outputs a **LoRA adapter** (`model-adapter/` inside `model.tar`), never duplicating the base model weights.
    - Setting `tuning.lora_r: 16` in `ml/distil/config.yaml` keeps the converted GGUF LoRA adapter (`ml/scripts/export_lora_gguf.sh` via `llama.cpp`'s `convert_lora_to_gguf.py`) down to **~2–6 MB**, enabling fast incremental over-the-air model updates while the ~95 MB `SmolLM2-135M-Instruct-Q4_K_M.gguf` base model stays cached on the phone.
    - Binary model weights (`*.gguf`, `*.tar`, `*.safetensors`) are excluded via `.gitignore` so the git repo stays lightweight.
-   - *Built-in fallback plan:* If 135M plateaus on 48 classes, Distil Labs supports drop-in small upgrades (`gemma-3-270m-it`, `LFM2.5-350M`, `Qwen3-0.6B`) with zero architectural change.
+   - *Built-in fallback plan:* If 135M plateaus on 50 classes, Distil Labs supports drop-in small upgrades (`gemma-3-270m-it`, `LFM2.5-350M`, `Qwen3-0.6B`) with zero architectural change.
 
 5. **Why Python + FastAPI for `server/`**
    - Matches `ml/` and `data/scripts/` in one language (Python 3.12), with first-party SDKs for ClickHouse (`clickhouse-connect`), Tavily (`tavily-python`), and JSON Schema validation (`jsonschema`).

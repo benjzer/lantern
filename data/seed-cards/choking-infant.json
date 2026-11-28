@@ -1,0 +1,103 @@
+{
+  "card_id": "choking-infant",
+  "version": 1,
+  "title": "Choking Infant (Under 1 Year)",
+  "category": "cardiac_respiratory",
+  "severity": "critical",
+  "summary": "Emergency back blows and chest thrusts for a baby under 1 year old with a blocked airway, silent cry, or blue skin.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "baby choking",
+    "infant choking",
+    "newborn choking",
+    "baby cant breathe",
+    "baby turning blue",
+    "infant airway blocked",
+    "baby swallowed object",
+    "silent cry baby",
+    "infant back blows"
+  ],
+  "do_not": [
+    "NEVER perform abdominal thrusts (Heimlich maneuver) on an infant under 1 year.",
+    "Do not put your fingers blindly into the baby's mouth to fish for an object.",
+    "Do not hold the baby upside down by the feet or shake the baby."
+  ],
+  "decision_tree": {
+    "root_node_id": "assess_infant",
+    "nodes": {
+      "assess_infant": {
+        "id": "assess_infant",
+        "type": "question",
+        "headline": "Check Baby's Breathing & Cry",
+        "instruction": "Look and listen closely. Can the baby cry loudly or cough strongly, or are they silent, making high-pitched noises, gasping, or turning blue around the lips?",
+        "options": [
+          { "label": "Silent, weak cough, or turning blue", "next_node_id": "infant_back_blows", "style": "danger" },
+          { "label": "Loud cry or strong cough", "next_node_id": "watch_closely", "style": "primary" },
+          { "label": "Baby is limp / unresponsive", "next_node_id": "infant_unresponsive", "style": "danger" }
+        ]
+      },
+      "watch_closely": {
+        "id": "watch_closely",
+        "type": "question",
+        "headline": "Keep Upright & Let Baby Cough",
+        "instruction": "Hold the baby upright and stay calm while they try to cough the object out. Do not slap their back or put fingers in their mouth while their cough is strong.",
+        "options": [
+          { "label": "Cough turns weak or baby goes silent", "next_node_id": "infant_back_blows", "style": "danger" },
+          { "label": "Object cleared & breathing normally", "next_node_id": "aftercare_check", "style": "primary" }
+        ]
+      },
+      "infant_back_blows": {
+        "id": "infant_back_blows",
+        "type": "action",
+        "headline": "Give 5 Infant Back Blows",
+        "instruction": "Have someone call 911 / 112 (or use speakerphone). Sit or kneel. Lay the baby face-down along your forearm resting on your thigh, with the head lower than the chest. Support the baby's jaw and head with your hand without covering the mouth or squeezing the neck. Give 5 firm blows between the shoulder blades with the heel of your other hand.",
+        "call_emergency_prompt": true,
+        "options": [
+          { "label": "Still choking — give 5 chest thrusts", "next_node_id": "infant_chest_thrusts", "style": "danger" },
+          { "label": "Object cleared & baby crying", "next_node_id": "aftercare_check", "style": "primary" },
+          { "label": "Baby goes limp", "next_node_id": "infant_unresponsive", "style": "danger" }
+        ]
+      },
+      "infant_chest_thrusts": {
+        "id": "infant_chest_thrusts",
+        "type": "action",
+        "headline": "Give 5 Infant Chest Thrusts",
+        "instruction": "Sandwich the baby carefully between your forearms supporting the head and neck, and turn them face-up on your thigh with the head lower than the chest. Place 2 fingers on the center of the breastbone just below the nipple line and give 5 quick downward thrusts about 4 cm (1.5 in) deep.",
+        "warning": "Alternate 5 back blows and 5 chest thrusts until the object comes out or the baby becomes unresponsive.",
+        "options": [
+          { "label": "Still choking — repeat 5 back blows", "next_node_id": "infant_back_blows", "style": "danger" },
+          { "label": "Object cleared & baby crying", "next_node_id": "aftercare_check", "style": "primary" },
+          { "label": "Baby goes limp", "next_node_id": "infant_unresponsive", "style": "danger" }
+        ]
+      },
+      "infant_unresponsive": {
+        "id": "infant_unresponsive",
+        "type": "terminal",
+        "headline": "Lay Flat & Start Infant CPR Now",
+        "instruction": "Place the baby flat on a firm surface and ensure 911 / 112 is called. Start Infant CPR immediately: 30 chest compressions with 2 fingers (100–120/min, 4 cm deep). Open the mouth and remove the object ONLY if clearly visible, then give 2 gentle puffs. Continue until EMS takes over.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "aftercare_check": {
+        "id": "aftercare_check",
+        "type": "terminal",
+        "headline": "Have Baby Checked by a Doctor",
+        "instruction": "Keep the baby calm and watch breathing closely. Any infant who needed back blows or chest thrusts—or still has coughing, wheezing, drooling, or trouble feeding—should be evaluated promptly by a medical professional.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "NHS — How to Help a Choking Baby",
+      "url": "https://www.nhs.uk/conditions/baby/first-aid-and-safety/first-aid/how-to-help-a-choking-baby/",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "American Red Cross — Child & Baby Choking",
+      "url": "https://www.redcross.org/take-a-class/choking",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "updated_at": "2026-11-28T00:00:00Z"
+}

@@ -1,0 +1,107 @@
+{
+  "card_id": "earthquake-drop-cover-hold",
+  "version": 1,
+  "title": "Earthquake (During & Immediate Aftermath)",
+  "category": "natural_disaster",
+  "severity": "critical",
+  "summary": "Protect yourself from falling debris with Drop, Cover, and Hold On during shaking, then check for hazards, tsunamis, and aftershocks.",
+  "call_emergency_immediately": false,
+  "keywords": [
+    "earthquake",
+    "quake",
+    "tremor",
+    "ground shaking",
+    "aftershock",
+    "rubble",
+    "trapped",
+    "building collapse",
+    "tsunami",
+    "drop cover hold"
+  ],
+  "do_not": [
+    "Do not run outside while shaking is happening — falling glass and masonry cause most injuries.",
+    "Do not stand in a doorway — modern doorways are no stronger than other parts of a building.",
+    "Do not use elevators or light matches and flames after an earthquake.",
+    "Do not shout continuously if trapped under rubble — tap pipes or blow a whistle to save air."
+  ],
+  "decision_tree": {
+    "root_node_id": "shaking_status",
+    "nodes": {
+      "shaking_status": {
+        "id": "shaking_status",
+        "type": "question",
+        "headline": "Is the Ground Shaking Right Now?",
+        "instruction": "Act immediately to shield your head and neck from falling objects. Choose what is happening right now.",
+        "options": [
+          { "label": "YES — shaking now & I am INDOORS", "next_node_id": "drop_cover_hold", "style": "danger" },
+          { "label": "YES — shaking now & OUTDOORS or IN CAR", "next_node_id": "outdoor_or_car", "style": "danger" },
+          { "label": "Shaking has STOPPED", "next_node_id": "after_shaking_check", "style": "primary" }
+        ]
+      },
+      "drop_cover_hold": {
+        "id": "drop_cover_hold",
+        "type": "action",
+        "headline": "DROP, COVER, and HOLD ON",
+        "instruction": "DROP onto your hands and knees so shaking cannot throw you down. COVER your head and neck under a sturdy table or desk — or crouch against an interior wall away from windows, mirrors, and tall shelves. HOLD ON until shaking completely stops. If in bed, stay there and shield your head with a pillow.",
+        "options": [
+          { "label": "Shaking has stopped", "next_node_id": "after_shaking_check", "style": "primary" }
+        ]
+      },
+      "outdoor_or_car": {
+        "id": "outdoor_or_car",
+        "type": "action",
+        "headline": "Stay Clear of Buildings, Trees & Wires",
+        "instruction": "Outdoors: move quickly to an open space away from buildings, streetlights, glass, and power lines; drop low and protect your head. In a vehicle: pull over clear of bridges, overpasses, trees, and wires, set the parking brake, and stay belted inside until shaking stops.",
+        "options": [
+          { "label": "Shaking has stopped", "next_node_id": "after_shaking_check", "style": "primary" }
+        ]
+      },
+      "after_shaking_check": {
+        "id": "after_shaking_check",
+        "type": "question",
+        "headline": "Check for Traps, Coastline & Hazards",
+        "instruction": "Expect strong aftershocks. Put on sturdy shoes to avoid broken glass. Check yourself and others for injuries, fire, gas smells, or structural damage. Which situation applies right now?",
+        "options": [
+          { "label": "Trapped under debris", "next_node_id": "trapped_under_debris", "style": "danger" },
+          { "label": "Near the coast after strong or long shaking", "next_node_id": "tsunami_evacuate", "style": "danger" },
+          { "label": "Able to move — inspect hazards & exit if damaged", "next_node_id": "post_quake_safety", "style": "primary" }
+        ]
+      },
+      "trapped_under_debris": {
+        "id": "trapped_under_debris",
+        "type": "terminal",
+        "headline": "Conserve Air & Signal Rescuers",
+        "instruction": "Do NOT light flames or kick up dust. Cover your nose and mouth with a shirt or cloth. Tap steadily on a pipe or wall, blow a whistle, or send a text message to 911 / 112 (texts often get through when voice calls fail). Shout only as a last resort when you hear rescuers close by.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "tsunami_evacuate": {
+        "id": "tsunami_evacuate",
+        "type": "terminal",
+        "headline": "Move Immediately to High Ground",
+        "instruction": "If you are in a coastal area and felt strong shaking or shaking lasting over 20 seconds, do NOT wait for an official tsunami warning. Move on foot immediately inland or to high ground at least 30 meters (100 feet) above sea level. Stay there until officials declare it safe — dangerous waves can keep arriving for hours.",
+        "options": []
+      },
+      "post_quake_safety": {
+        "id": "post_quake_safety",
+        "type": "terminal",
+        "headline": "Avoid Hazards & Prepare for Aftershocks",
+        "instruction": "If the building shows major cracks or damage, evacuate calmly via stairs (never elevators) and stay clear of chimneys, glass, and downed wires. If you smell gas or hear hissing, leave immediately without flipping switches. Keep phone calls for life-threatening emergencies and text family instead. Drop, Cover, and Hold On during every aftershock.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Ready.gov — Earthquakes",
+      "url": "https://www.ready.gov/earthquakes",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "American Red Cross — Earthquake Safety",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/earthquake.html",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "updated_at": "2026-11-28T00:00:00Z"
+}

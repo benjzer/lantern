@@ -1,0 +1,20 @@
+{"input": "my dad just collapsed on the kitchen floor he isnt waking up and hes only making weird gasping noises", "output": {"card_ids": ["cpr-adult-unresponsive"]}}
+{"input": "my 6 month old baby choked on a piece of apple turning blue cant cry", "output": {"card_ids": ["choking-infant"]}}
+{"input": "coworker cut his forearm on table saw blood is spurting everywhere", "output": {"card_ids": ["severe-bleeding-control", "shock-circulatory"]}}
+{"input": "friend stung by wasp throat feels tight hives all over chest dizzy", "output": {"card_ids": ["anaphylaxis-allergic-reaction"]}}
+{"input": "grandmas left side of face is drooping she cant lift her arm and her words make no sense", "output": {"card_ids": ["stroke-fast-assessment"]}}
+{"input": "found roommate passed out on couch blue lips barely breathing tiny pupils needle nearby", "output": {"card_ids": ["opioid-overdose-naloxone", "cpr-adult-unresponsive"]}}
+{"input": "car flipped on highway driver stuck inside smells like fuel and neck hurts", "output": {"card_ids": ["vehicle-crash-scene-safety", "spinal-neck-injury"]}}
+{"input": "toddler pulled boiling pasta pot onto chest skin blistering badly", "output": {"card_ids": ["burns-thermal"]}}
+{"input": "someone shaking violently on the subway floor foaming at mouth hitting head", "output": {"card_ids": ["seizure-first-aid"]}}
+{"input": "co alarm beeping loudly whole family has headaches and nausea indoors", "output": {"card_ids": ["carbon-monoxide-poisoning"]}}
+{"input": "hiker fell into freezing river shivering uncontrollably slurring words", "output": {"card_ids": ["hypothermia-cold-exposure"]}}
+{"input": "runner collapsed at finish line super hot dry skin confused talking gibberish", "output": {"card_ids": ["heatstroke-hyperthermia"]}}
+{"input": "pulled child out of pool unconscious not breathing", "output": {"card_ids": ["drowning-water-rescue", "cpr-child-infant"]}}
+{"input": "smell strong rotten eggs in basement hissing sound by furnace", "output": {"card_ids": ["gas-leak-explosion-risk"]}}
+{"input": "earthquake shaking right now stuff falling off shelves in apartment", "output": {"card_ids": ["earthquake-drop-cover-hold"]}}
+{"input": "wall collapsed onto worker legs pinned under concrete beam for 25 minutes", "output": {"card_ids": ["crush-injury-trapped-limb", "severe-bleeding-control"]}}
+{"input": "rattlesnake bit my ankle on trail two puncture marks swelling fast", "output": {"card_ids": ["snakebite-venomous"]}}
+{"input": "bleach splashed directly into both eyes burning terribly", "output": {"card_ids": ["eye-injury-chemical-foreign"]}}
+{"input": "neighbor touched broken electrical cable still holding it shaking", "output": {"card_ids": ["electrical-shock-electrocution"]}}
+{"input": "what is a good recipe for tomato soup", "output": {"card_ids": []}}

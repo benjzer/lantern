@@ -1,0 +1,102 @@
+{
+  "card_id": "crush-injury-trapped-limb",
+  "version": 1,
+  "title": "Crush Injury / Trapped Limb",
+  "category": "trauma_bleeding",
+  "severity": "critical",
+  "summary": "Limb or torso pinned under heavy debris, machinery, or a vehicle with risk of severe internal trauma and crush syndrome.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "crush injury",
+    "trapped limb",
+    "pinned under car",
+    "heavy object fell on leg",
+    "crushed hand",
+    "trapped under debris",
+    "machinery trap",
+    "crush syndrome",
+    "pinned under",
+    "limb crushed"
+  ],
+  "do_not": [
+    "Do not lift a heavy object off a limb trapped for more than 15 minutes without EMS guidance unless life is in immediate danger.",
+    "Do not crawl under unstable debris or vehicles without securing them from shifting or collapsing.",
+    "Do not apply a tourniquet unless there is life-threatening bleeding or emergency responders instruct you to.",
+    "Do not give food or water while awaiting rescue and potential emergency surgery."
+  ],
+  "decision_tree": {
+    "root_node_id": "scene_safety_call",
+    "nodes": {
+      "scene_safety_call": {
+        "id": "scene_safety_call",
+        "type": "action",
+        "headline": "Secure Scene & Call 911 / 112 Now",
+        "instruction": "Check for hazards such as unstable debris, traffic, leaking fuel, or running machinery. Shut off machine power or vehicle ignition if safe. Call 911 / 112 immediately, request technical rescue, and report the EXACT time the person became pinned.",
+        "call_emergency_prompt": true,
+        "options": [
+          { "label": "Scene safe & EMS notified", "next_node_id": "check_duration", "style": "primary" }
+        ]
+      },
+      "check_duration": {
+        "id": "check_duration",
+        "type": "question",
+        "headline": "How Long Has the Person Been Crushed?",
+        "instruction": "Releasing a limb pinned for more than 15 minutes can abruptly flood the bloodstream with muscle toxins and trigger sudden cardiac arrest (crush syndrome). However, a crushed chest or blocked airway must be freed immediately if safe.",
+        "options": [
+          { "label": "Under 15 minutes (or chest/airway crushed)", "next_node_id": "release_carefully", "style": "danger" },
+          { "label": "Over 15 minutes (or duration unknown)", "next_node_id": "do_not_release", "style": "danger" }
+        ]
+      },
+      "release_carefully": {
+        "id": "release_carefully",
+        "type": "action",
+        "headline": "Remove Weight Safely & Control Bleeding",
+        "instruction": "Only if the object can be lifted safely without risking further collapse, remove the weight promptly. Immediately check for heavy bleeding and apply firm direct pressure (or a tourniquet for life-threatening limb hemorrhage). Support injured limbs in the position found.",
+        "options": [
+          { "label": "Weight removed — stabilize victim", "next_node_id": "stabilize_post_release", "style": "primary" },
+          { "label": "Too heavy or unsafe to move", "next_node_id": "do_not_release", "style": "secondary" }
+        ]
+      },
+      "do_not_release": {
+        "id": "do_not_release",
+        "type": "action",
+        "headline": "Leave Pinned Until Paramedics Arrive",
+        "instruction": "Do NOT remove the weight from a limb crushed for over 15 minutes unless there is an immediate lethal hazard (fire, rising water, collapse) or 911 dispatch instructs you to. Paramedics need IV fluids and heart monitoring ready before release. Control any accessible bleeding without shifting the trapped limb.",
+        "warning": "Sudden release after prolonged crushing can cause fatal heart rhythm arrest.",
+        "call_emergency_prompt": true,
+        "options": [
+          { "label": "Supporting victim until rescue arrives", "next_node_id": "monitor_trapped", "style": "primary" }
+        ]
+      },
+      "stabilize_post_release": {
+        "id": "stabilize_post_release",
+        "type": "terminal",
+        "headline": "Watch Closely for Sudden Collapse",
+        "instruction": "Even if the person seems stable right after release, shock or cardiac arrest can occur within minutes. Lay them flat, insulate and cover with blankets, do not elevate a crushed or broken limb, and check breathing every minute. Be ready to start CPR immediately if breathing stops.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "monitor_trapped": {
+        "id": "monitor_trapped",
+        "type": "terminal",
+        "headline": "Keep Warm, Reassure & Track Exact Time",
+        "instruction": "Talk calmly to the person, shield them from cold or rain with blankets or coats, and record the exact time of entrapment for arriving paramedics. Monitor airway, breathing, and alertness continuously. Do not give food or drink, and follow 911 dispatcher guidance until rescue teams take over.",
+        "call_emergency_prompt": true,
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "American Red Cross — First Aid Guidelines",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "WHO — Emergency and Critical Care",
+      "url": "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems/emergency-and-critical-care",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "updated_at": "2026-11-28T00:00:00Z"
+}

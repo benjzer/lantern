@@ -1,0 +1,109 @@
+{
+  "card_id": "hypothermia-cold-exposure",
+  "version": 1,
+  "title": "Hypothermia & Cold Exposure",
+  "category": "environmental_exposure",
+  "severity": "critical",
+  "summary": "Dangerously low body temperature causing shivering, slurred speech, clumsiness, drowsiness, or collapse after cold air or water exposure.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "hypothermia",
+    "freezing",
+    "cold exposure",
+    "fell in cold water",
+    "shivering uncontrollably",
+    "slurred speech cold",
+    "stopped shivering",
+    "freezing to death",
+    "cold water immersion",
+    "body temperature low",
+    "too cold"
+  ],
+  "do_not": [
+    "Do not handle, shake, or jostle a severely hypothermic person roughly — jarring can trigger sudden cardiac arrest.",
+    "Do not rewarm rapidly with hot baths, heating pads, or direct heat — warm the core (chest, neck, groin) gently.",
+    "Do not rub or massage cold limbs, and do not give alcohol or caffeine.",
+    "Do not stop CPR early on a very cold victim — continue until warmed and evaluated by medical professionals."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_severity",
+    "nodes": {
+      "check_severity": {
+        "id": "check_severity",
+        "type": "question",
+        "headline": "Move Out of Cold & Check Alertness",
+        "instruction": "Move the person gently out of wind, rain, or cold water into shelter. Assess their condition: are they awake and shivering strongly, or are they confused, slurring speech, drowsy, stopped shivering, or unresponsive?",
+        "call_emergency_prompt": true,
+        "options": [
+          { "label": "Unresponsive or not breathing", "next_node_id": "check_breathing_cold", "style": "danger" },
+          { "label": "Confused, drowsy, or stopped shivering", "next_node_id": "severe_hypothermia_care", "style": "danger" },
+          { "label": "Awake, alert, and shivering (mild)", "next_node_id": "mild_hypothermia_care", "style": "primary" }
+        ]
+      },
+      "check_breathing_cold": {
+        "id": "check_breathing_cold",
+        "type": "action",
+        "headline": "Check Breathing Carefully for Up to 60 Seconds",
+        "instruction": "Call 911 / 112 immediately. Extreme cold slows pulse and breathing dramatically — look, listen, and feel closely for up to 60 full seconds before concluding breathing has stopped. Keep the person lying flat and handle very gently.",
+        "timer_seconds": 60,
+        "call_emergency_prompt": true,
+        "options": [
+          { "label": "No normal breathing after 60 seconds", "next_node_id": "cold_cpr", "style": "danger" },
+          { "label": "Slow breathing IS present", "next_node_id": "severe_hypothermia_care", "style": "primary" }
+        ]
+      },
+      "severe_hypothermia_care": {
+        "id": "severe_hypothermia_care",
+        "type": "terminal",
+        "headline": "Handle Gently, Insulate & Warm Core Only",
+        "instruction": "Call 911 / 112 immediately. Keep the person flat and still — avoid rough movement. Cut away wet clothes gently instead of pulling arms or legs. Insulate underneath and wrap in dry blankets or a sleeping bag, covering the head. Apply warm (not hot) wrapped packs to the chest, neck, and groin only. Do NOT give drinks to a confused person.",
+        "warning": "Rough handling of a severely cold heart can trigger fatal arrhythmias.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "cold_cpr": {
+        "id": "cold_cpr",
+        "type": "terminal",
+        "headline": "Start CPR & Insulate From Cold Ground",
+        "instruction": "Start steady chest compressions (100–120/min) and send for an AED. Slide blankets or coats underneath to insulate from the cold ground and shield from wind while continuing CPR. Keep going until paramedics take over or normal breathing returns.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "mild_hypothermia_care": {
+        "id": "mild_hypothermia_care",
+        "type": "action",
+        "headline": "Remove Wet Clothes & Rewarm Core Gently",
+        "instruction": "Move into a warm, dry shelter and insulate from the cold floor. Replace wet clothing with dry layers and cover the head. Wrap in dry blankets and place warm (not hot) wrapped bottles or packs on the chest, neck, and armpits. Offer warm, sweet, non-alcoholic drinks ONLY if fully awake and swallowing easily.",
+        "options": [
+          { "label": "Warming gradually & staying alert", "next_node_id": "mild_hypothermia_monitor", "style": "primary" },
+          { "label": "Becoming drowsy, confused, or stops shivering", "next_node_id": "severe_hypothermia_care", "style": "danger" }
+        ]
+      },
+      "mild_hypothermia_monitor": {
+        "id": "mild_hypothermia_monitor",
+        "type": "terminal",
+        "headline": "Monitor Closely & Seek Medical Check",
+        "instruction": "Keep the person resting warm and dry; avoid walking or vigorous exercise until fully warmed. Watch closely for any confusion, clumsiness, or sleepiness and call 911 / 112 immediately if those appear. Get medical evaluation after any cold-water immersion or prolonged freezing exposure.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "CDC — Preventing Hypothermia and Frostbite",
+      "url": "https://www.cdc.gov/winter-weather/prevention/index.html",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "American Red Cross — Hypothermia First Aid",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/hypothermia",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "NHS — Hypothermia",
+      "url": "https://www.nhs.uk/conditions/hypothermia/",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "updated_at": "2026-11-28T00:00:00Z"
+}

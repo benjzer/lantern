@@ -1,0 +1,106 @@
+{
+  "card_id": "flash-flood-rising-water",
+  "version": 1,
+  "title": "Flash Flood & Swift Water Safety",
+  "category": "natural_disaster",
+  "severity": "critical",
+  "summary": "Move to high ground immediately during flash flooding, avoid walking or driving through floodwater, and escape a submerged vehicle fast.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "flood",
+    "flash flood",
+    "rising water",
+    "car in water",
+    "swept away",
+    "sinking car",
+    "swift water",
+    "storm surge",
+    "trapped on roof",
+    "flooded road"
+  ],
+  "do_not": [
+    "Do not walk through moving floodwater — just 15 cm (6 inches) can knock you off your feet.",
+    "Do not drive through flooded roads or around barricades — 30 cm (1 foot) of water can float a car.",
+    "Do not climb into a closed attic with no roof exit where rising water can trap you.",
+    "Do not enter flooded basements or touch electrical equipment while standing in water."
+  ],
+  "decision_tree": {
+    "root_node_id": "flood_location",
+    "nodes": {
+      "flood_location": {
+        "id": "flood_location",
+        "type": "question",
+        "headline": "Turn Around, Don't Drown — Where Are You?",
+        "instruction": "Flash floods rise in minutes and carry lethal debris. Select your current situation right now.",
+        "options": [
+          { "label": "In a vehicle surrounded or filling with water", "next_node_id": "car_in_floodwater", "style": "danger" },
+          { "label": "Inside a building with water rising", "next_node_id": "building_rising_water", "style": "danger" },
+          { "label": "Outdoors or swept into moving water", "next_node_id": "swift_water_outdoors", "style": "danger" },
+          { "label": "On high ground in a safe location", "next_node_id": "stay_high_and_monitor", "style": "primary" }
+        ]
+      },
+      "car_in_floodwater": {
+        "id": "car_in_floodwater",
+        "type": "question",
+        "headline": "Assess Your Vehicle Immediately",
+        "instruction": "Do NOT waste seconds calling 911 while a car is sinking. Unbuckle all seatbelts right now. What is the water doing?",
+        "options": [
+          { "label": "Vehicle is sinking or water is rising fast", "next_node_id": "escape_sinking_car", "style": "danger" },
+          { "label": "Car stalled in moving water with high ground or roof access", "next_node_id": "abandon_stalled_car", "style": "primary" }
+        ]
+      },
+      "escape_sinking_car": {
+        "id": "escape_sinking_car",
+        "type": "terminal",
+        "headline": "Seatbelts Off, Side Window Open, Out Now",
+        "instruction": "Water pressure quickly pins car doors shut. Immediately unbuckle seatbelts, roll down or break a SIDE window (strike the corner of tempered side glass with a rescue tool or metal headrest prong — never the windshield). Push children out first, then get yourself out onto the roof or angle downstream toward high ground. Call 911 / 112 once out.",
+        "warning": "Do not try to open doors against deep water pressure — escape through a side window immediately.",
+        "options": []
+      },
+      "abandon_stalled_car": {
+        "id": "abandon_stalled_car",
+        "type": "terminal",
+        "headline": "Abandon Stalled Vehicle Safely",
+        "instruction": "If the vehicle stalls in rising water, move immediately to nearby higher ground ONLY if the water is shallow and still. If water is deep or swift, climb onto the vehicle roof instead of wading, call 911 / 112 with your exact location, and wait for swift-water rescuers.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "building_rising_water": {
+        "id": "building_rising_water",
+        "type": "terminal",
+        "headline": "Move to Highest Open Level — Skip Closed Attics",
+        "instruction": "Move immediately to the highest floor of the building. Never enter a closed attic without a way out. Go onto the roof ONLY if rising water forces you there. Call 911 / 112, wave a bright cloth or flashlight to signal rescuers, and stay away from submerged electrical panels or outlets.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "swift_water_outdoors": {
+        "id": "swift_water_outdoors",
+        "type": "terminal",
+        "headline": "Climb High or Float Feet-First Downstream",
+        "instruction": "On land: climb immediately to high ground and stay away from creeks, canyons, and storm drains. If swept into fast water: do NOT try to stand up (your foot can snag on rocks). Roll onto your back with FEET POINTED DOWNSTREAM and toes up to push off obstacles, and ferry diagonally toward shore. Call 911 / 112 once safe.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "stay_high_and_monitor": {
+        "id": "stay_high_and_monitor",
+        "type": "terminal",
+        "headline": "Stay on High Ground Until Official All-Clear",
+        "instruction": "Stay put and follow local emergency alerts. Keep out of all floodwater — it often conceals live downed wires, missing roadbeds, sharp debris, and sewage. Wait until authorities confirm roads and bridges are intact before leaving.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Ready.gov — Floods",
+      "url": "https://www.ready.gov/floods",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "American Red Cross — Flood Safety",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/flood.html",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "updated_at": "2026-11-28T00:00:00Z"
+}

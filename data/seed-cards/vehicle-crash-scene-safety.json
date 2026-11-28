@@ -1,0 +1,110 @@
+{
+  "card_id": "vehicle-crash-scene-safety",
+  "version": 1,
+  "title": "Road Traffic Collision / Scene Triage",
+  "category": "safety_crisis",
+  "severity": "high",
+  "summary": "Secure a road crash scene from traffic and fire hazards, give EMS clear location details, and stabilize injured victims without causing spine harm.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "car crash",
+    "car accident",
+    "collision",
+    "wreck",
+    "highway crash",
+    "motorcycle crash",
+    "pedestrian hit",
+    "airbag",
+    "traffic accident",
+    "rollover"
+  ],
+  "do_not": [
+    "Do not pull an injured victim out of a car unless there is fire, rising water, or imminent traffic danger.",
+    "Do not remove a motorcyclist's helmet unless it blocks breathing or CPR.",
+    "Do not stand in active traffic lanes or between stopped vehicles.",
+    "Do not light flares or smoke anywhere near spilled fuel."
+  ],
+  "decision_tree": {
+    "root_node_id": "secure_scene",
+    "nodes": {
+      "secure_scene": {
+        "id": "secure_scene",
+        "type": "question",
+        "headline": "Protect Yourself & Call 911 / 112",
+        "instruction": "Park safely off the roadway with hazard lights ON and wear a high-visibility vest if you have one. Call 911 / 112 with the exact road, mile marker, number of vehicles, and injured people. Scan for oncoming traffic, downed wires, leaking fuel, or fire before approaching.",
+        "warning": "If a downed power line touches a vehicle, stay at least 10 meters (35 feet) away.",
+        "call_emergency_prompt": true,
+        "options": [
+          { "label": "Scene is safe to approach", "next_node_id": "stabilize_vehicles", "style": "primary" },
+          { "label": "Vehicle is on fire or heavy fuel leak", "next_node_id": "fire_extraction", "style": "danger" }
+        ]
+      },
+      "fire_extraction": {
+        "id": "fire_extraction",
+        "type": "action",
+        "headline": "Move Victims Clear of Fire Only",
+        "instruction": "If active fire threatens people who cannot exit on their own, quickly unbuckle seatbelts and pull them straight out along the axis of the spine to a safe distance upwind. Keep clear of burning cars — tires, fuel tanks, and undeployed airbags can rupture.",
+        "options": [
+          { "label": "Victims are clear — check life threats", "next_node_id": "triage_victims", "style": "primary" }
+        ]
+      },
+      "stabilize_vehicles": {
+        "id": "stabilize_vehicles",
+        "type": "action",
+        "headline": "Turn Off Ignitions & Protect Scene",
+        "instruction": "If safely reachable, turn off the crashed vehicle's ignition, shift to Park, and set the parking brake. Place warning triangles upstream from the shoulder if safe. Move uninjured passengers off the road behind a guardrail or embankment.",
+        "options": [
+          { "label": "Scene secured — check injured victims", "next_node_id": "triage_victims", "style": "primary" }
+        ]
+      },
+      "triage_victims": {
+        "id": "triage_victims",
+        "type": "question",
+        "headline": "Check Quiet Victims & Life Threats First",
+        "instruction": "Check silent or unresponsive victims first — people shouting are breathing. Look for stopped breathing or life-threatening bleeding.",
+        "options": [
+          { "label": "Unresponsive & NOT breathing", "next_node_id": "start_cpr_careful", "style": "danger" },
+          { "label": "Heavy bleeding or severe trauma", "next_node_id": "bleeding_and_spine", "style": "danger" },
+          { "label": "Conscious & breathing — no heavy bleeding", "next_node_id": "stabilize_in_place", "style": "primary" }
+        ]
+      },
+      "start_cpr_careful": {
+        "id": "start_cpr_careful",
+        "type": "terminal",
+        "headline": "Open Airway & Begin CPR Immediately",
+        "instruction": "Saving life takes priority over spinal precautions when someone is not breathing. Carefully move the victim flat onto a firm surface away from traffic (supporting head and neck) and begin hard, fast chest compressions (100–120/min). Have a bystander watch traffic and flag down EMS.",
+        "timer_seconds": 120,
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "bleeding_and_spine": {
+        "id": "bleeding_and_spine",
+        "type": "terminal",
+        "headline": "Control Bleeding & Keep Neck Still",
+        "instruction": "Apply firm direct pressure to heavy bleeding with clean cloth, or place a tourniquet high and tight for life-threatening limb bleeding. Leave the person in the vehicle if there is no fire or traffic threat. Gently steady their head in the position found, cover them for warmth, and monitor until EMS takes over.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "stabilize_in_place": {
+        "id": "stabilize_in_place",
+        "type": "terminal",
+        "headline": "Keep Victims Still, Warm & Reassured",
+        "instruction": "Ask injured people to stay seated and still — adrenaline often hides neck or internal injuries. Do NOT give food or drink. Keep them warm with jackets or blankets, watch closely for dizziness, pale clammy skin, or drowsiness, and update 911 / 112 if anyone worsens.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "NHS — First Aid at a Road Traffic Accident",
+      "url": "https://www.nhs.uk/conditions/first-aid/",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "Ready.gov — Car Safety & Emergencies",
+      "url": "https://www.ready.gov/car",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "updated_at": "2026-11-28T00:00:00Z"
+}

@@ -1,0 +1,20 @@
+{
+  "status": "ok",
+  "topic": "updated AHA CPR guidelines",
+  "discovered_at": "2026-11-28T12:20:00Z",
+  "count": 2,
+  "results": [
+    {
+      "title": "Highlights of the American Heart Association Guidelines for CPR and ECC",
+      "url": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines",
+      "snippet": "High-quality chest compressions at a rate of 100 to 120/min and depth of at least 2 inches (5 cm) remain the foundation of adult cardiac arrest resuscitation.",
+      "score": 0.96
+    },
+    {
+      "title": "Red Cross First Aid & CPR Reference",
+      "url": "https://www.redcross.org/take-a-class/cpr/performing-cpr/cpr-steps",
+      "snippet": "Check scene safety, check responsiveness and breathing for no more than 10 seconds, call 911, and begin immediate compressions while sending someone for an AED.",
+      "score": 0.92
+    }
+  ]
+}

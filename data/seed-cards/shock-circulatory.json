@@ -1,0 +1,101 @@
+{
+  "card_id": "shock-circulatory",
+  "version": 1,
+  "title": "Circulatory Shock",
+  "category": "trauma_bleeding",
+  "severity": "critical",
+  "summary": "Life-threatening drop in blood flow causing pale clammy skin, rapid weak pulse, dizziness, or confusion after trauma or fluid loss.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "shock",
+    "in shock",
+    "pale clammy skin",
+    "cold sweat",
+    "weak pulse",
+    "going into shock",
+    "blood loss shock",
+    "dizzy after injury",
+    "circulatory shock",
+    "hypovolemic shock"
+  ],
+  "do_not": [
+    "Do not give the person anything to eat or drink, even if they ask for water.",
+    "Do not raise the legs if a head, neck, spinal, hip, or leg fracture is suspected.",
+    "Do not use hot water bottles or direct heat sources that pull blood away from vital organs.",
+    "Do not leave the person alone — circulatory shock can deteriorate rapidly into cardiac arrest."
+  ],
+  "decision_tree": {
+    "root_node_id": "call_and_treat_cause",
+    "nodes": {
+      "call_and_treat_cause": {
+        "id": "call_and_treat_cause",
+        "type": "action",
+        "headline": "Call 911 / 112 & Control Visible Bleeding",
+        "instruction": "Call emergency services immediately. Look for and treat any obvious cause right away — apply firm direct pressure to any heavy external bleeding. Check whether the person is responsive and breathing normally.",
+        "call_emergency_prompt": true,
+        "options": [
+          { "label": "Awake and breathing normally", "next_node_id": "check_position_safety", "style": "primary" },
+          { "label": "Unresponsive or abnormal breathing", "next_node_id": "unresponsive_shock", "style": "danger" }
+        ]
+      },
+      "check_position_safety": {
+        "id": "check_position_safety",
+        "type": "question",
+        "headline": "Check for Spine, Head, or Leg Injuries",
+        "instruction": "Before elevating the legs, check whether the person has a suspected head, neck, back, pelvic, or leg injury, or is having severe trouble breathing.",
+        "options": [
+          { "label": "No spine/leg injury & breathing okay", "next_node_id": "lay_flat_elevate", "style": "primary" },
+          { "label": "Suspected spine/leg injury or hard to breathe", "next_node_id": "keep_still_position", "style": "danger" }
+        ]
+      },
+      "lay_flat_elevate": {
+        "id": "lay_flat_elevate",
+        "type": "action",
+        "headline": "Lay Flat & Elevate Legs Slightly",
+        "instruction": "Help the person lie flat on their back on a blanket or coat to insulate them from the cold ground. Gently raise their legs about 12 inches (30 cm) on a bag or folded jackets to support blood flow to the brain and heart. Loosen tight clothing around the neck, chest, and waist.",
+        "options": [
+          { "label": "Positioned — keep warm & monitor", "next_node_id": "monitor_warmth", "style": "primary" }
+        ]
+      },
+      "keep_still_position": {
+        "id": "keep_still_position",
+        "type": "action",
+        "headline": "Keep Still in a Safe Position",
+        "instruction": "Do not raise the legs. If a spinal injury is suspected, keep the person still where they lie unless in immediate danger. If breathing is laboured, prop their upper body slightly upright. If vomiting or bleeding from the mouth, gently turn them onto their side while protecting the neck.",
+        "options": [
+          { "label": "Positioned — keep warm & monitor", "next_node_id": "monitor_warmth", "style": "primary" }
+        ]
+      },
+      "monitor_warmth": {
+        "id": "monitor_warmth",
+        "type": "terminal",
+        "headline": "Prevent Heat Loss & Monitor Continuously",
+        "instruction": "Cover the person with a blanket, coat, or foil blanket to preserve normal body warmth. Speak calmly to reduce panic. Check breathing and alertness every minute until paramedics arrive. Do not give food or water. If they stop breathing normally, start CPR immediately.",
+        "warning": "Restlessness, confusion, or rapid shallow breathing means shock is worsening.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "unresponsive_shock": {
+        "id": "unresponsive_shock",
+        "type": "terminal",
+        "headline": "Protect Airway or Start CPR Immediately",
+        "instruction": "If unresponsive but breathing normally (and no spinal injury is suspected), place the person in the recovery position on their side and watch breathing continuously. If not breathing or only gasping, start hard, fast chest compressions (100–120/min) right away and send someone for an AED.",
+        "call_emergency_prompt": true,
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "American Red Cross — Shock First Aid",
+      "url": "https://www.redcross.org/take-a-class/resources/learn-first-aid/shock",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "NHS — First Aid",
+      "url": "https://www.nhs.uk/conditions/first-aid/",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "updated_at": "2026-11-28T00:00:00Z"
+}

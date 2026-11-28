@@ -1,0 +1,105 @@
+{
+  "card_id": "opioid-overdose-naloxone",
+  "version": 1,
+  "title": "Suspected Opioid Overdose (Naloxone / Narcan)",
+  "category": "toxicology_bites",
+  "severity": "critical",
+  "summary": "Reverse a life-threatening opioid overdose using naloxone (Narcan), rescue breathing or CPR, and immediate emergency services.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "overdose",
+    "opioid",
+    "narcan",
+    "naloxone",
+    "fentanyl",
+    "heroin",
+    "blue lips",
+    "not breathing drugs",
+    "pinpoint pupils",
+    "passed out pills"
+  ],
+  "do_not": [
+    "Do not leave the person alone — naloxone wears off in 30–90 minutes and overdose can return.",
+    "Do not put the person in a cold shower, slap them, or inject salt water or stimulants — these waste critical time.",
+    "Do not hesitate to give naloxone if unsure — it is safe and causes no harm if opioids are not present."
+  ],
+  "decision_tree": {
+    "root_node_id": "check_responsiveness",
+    "nodes": {
+      "check_responsiveness": {
+        "id": "check_responsiveness",
+        "type": "question",
+        "headline": "Check Response & Call 911 Immediately",
+        "instruction": "Call 911 / 112 right away. Shout their name and rub your knuckles firmly on the center of their chest (sternum rub). Look for slow, choking, gurgling, or stopped breathing, pinpoint pupils, or blue/gray lips and nails. Are they unresponsive?",
+        "call_emergency_prompt": true,
+        "options": [
+          { "label": "Yes — unresponsive or abnormal/stopped breathing", "next_node_id": "give_naloxone_check", "style": "danger" },
+          { "label": "No — awake and breathing normally", "next_node_id": "monitor_awake", "style": "primary" }
+        ]
+      },
+      "give_naloxone_check": {
+        "id": "give_naloxone_check",
+        "type": "question",
+        "headline": "Do You Have Naloxone (Narcan)?",
+        "instruction": "Check nearby first-aid kits, pockets, or ask bystanders for naloxone nasal spray or injectable naloxone.",
+        "options": [
+          { "label": "Yes — give naloxone right now", "next_node_id": "administer_naloxone", "style": "danger" },
+          { "label": "No naloxone available", "next_node_id": "rescue_breathing_cpr", "style": "danger" }
+        ]
+      },
+      "administer_naloxone": {
+        "id": "administer_naloxone",
+        "type": "action",
+        "headline": "Give Naloxone & Support Breathing",
+        "instruction": "Lay the person on their back. Insert the nasal spray nozzle into one nostril until your fingers touch the nose and press the plunger firmly (or inject intramuscularly into the outer thigh). If not breathing normally, tilt head back, lift chin, and give 1 rescue breath every 5 seconds (or CPR if no signs of life). Wait 2–3 minutes.",
+        "timer_seconds": 150,
+        "options": [
+          { "label": "Still unresponsive / not breathing after 2–3 min", "next_node_id": "repeat_naloxone_cpr", "style": "danger" },
+          { "label": "Waking up and breathing normally", "next_node_id": "post_naloxone_care", "style": "primary" }
+        ]
+      },
+      "repeat_naloxone_cpr": {
+        "id": "repeat_naloxone_cpr",
+        "type": "terminal",
+        "headline": "Give Second Dose & Continue Breathing Support",
+        "instruction": "Give a SECOND dose of naloxone in the other nostril — potent opioids like fentanyl often require multiple doses. Continue rescue breaths (1 every 5 seconds) or full CPR continuously, repeating naloxone every 2–3 minutes if available, until normal breathing returns or EMS takes over.",
+        "options": []
+      },
+      "rescue_breathing_cpr": {
+        "id": "rescue_breathing_cpr",
+        "type": "terminal",
+        "headline": "Give Rescue Breaths or Hands-Only CPR",
+        "instruction": "Lay the person flat on their back, tilt head back, and lift chin to open the airway. Pinch the nose and give 1 rescue breath every 5 seconds (watching the chest rise), or perform continuous chest compressions (100–120/min) if you cannot give breaths or see no signs of circulation. Do not stop until EMS arrives.",
+        "options": []
+      },
+      "post_naloxone_care": {
+        "id": "post_naloxone_care",
+        "type": "terminal",
+        "headline": "Recovery Position & Stay Until EMS Arrives",
+        "instruction": "Roll the person onto their side in the recovery position to prevent choking on vomit. Speak calmly and reassure them — sudden withdrawal can cause confusion, nausea, or agitation. Stay with them until EMS evaluates them and discourage taking any more substances.",
+        "warning": "Overdose can recur once naloxone wears off after 30–90 minutes.",
+        "options": []
+      },
+      "monitor_awake": {
+        "id": "monitor_awake",
+        "type": "terminal",
+        "headline": "Keep Talking & Watch Breathing Closely",
+        "instruction": "Keep the person upright, awake, and talking while waiting for emergency medical evaluation. Watch for increasing drowsiness, slurred speech, or slow breathing — be ready to give naloxone and restart emergency care immediately if they stop responding.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "CDC — Lifesaving Naloxone & Overdose Prevention",
+      "url": "https://www.cdc.gov/stop-overdose/caring/naloxone.html",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "American Red Cross — Opioid Overdose First Aid",
+      "url": "https://www.redcross.org/take-a-class/opioidoverdose",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "updated_at": "2026-11-28T00:00:00Z"
+}

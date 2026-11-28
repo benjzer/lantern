@@ -21,6 +21,7 @@
     { "card_id": "eye-injury-chemical-foreign", "title": "Eye Injury or Chemical Splash", "category": "trauma_bleeding", "severity": "high", "summary": "Chemical in eye, penetrating eye trauma, or embedded debris." },
     { "card_id": "nosebleed-severe", "title": "Severe or Persistent Nosebleed", "category": "trauma_bleeding", "severity": "moderate", "summary": "Heavy epistaxis lasting over 15 minutes or following facial trauma." },
     { "card_id": "shock-circulatory", "title": "Circulatory Shock", "category": "trauma_bleeding", "severity": "critical", "summary": "Pale clammy skin, rapid weak pulse, dizziness, confusion after trauma or fluid loss." },
+    { "card_id": "crush-injury-trapped-limb", "title": "Crush Injury / Trapped Limb", "category": "trauma_bleeding", "severity": "critical", "summary": "Limb or torso pinned under heavy debris, machinery, or vehicle; manage crush syndrome risk." },
 
     { "card_id": "anaphylaxis-allergic-reaction", "title": "Anaphylaxis / Severe Allergic Reaction", "category": "medical_acute", "severity": "critical", "summary": "Swelling of tongue/throat, hives, wheezing, dizziness after food, sting, or medication; epinephrine." },
     { "card_id": "stroke-fast-assessment", "title": "Suspected Stroke (FAST)", "category": "medical_acute", "severity": "critical", "summary": "Face drooping, arm weakness, slurred speech, sudden confusion or vision loss." },
@@ -43,6 +44,7 @@
     { "card_id": "snakebite-venomous", "title": "Suspected Venomous Snakebite", "category": "toxicology_bites", "severity": "high", "summary": "Fang marks, swelling, pain after snakebite; immobilize limb, do not cut or suck." },
     { "card_id": "animal-bite-rabies-risk", "title": "Animal or Human Bite", "category": "toxicology_bites", "severity": "moderate", "summary": "Dog, cat, bat, or wild animal bite; control bleeding, irrigate wound, evaluate tetanus/rabies." },
     { "card_id": "marine-sting-jellyfish", "title": "Jellyfish or Marine Envenomation", "category": "toxicology_bites", "severity": "moderate", "summary": "Stinging pain in ocean water from jellyfish, stingray, or venomous fish." },
+    { "card_id": "venomous-spider-scorpion-sting", "title": "Venomous Spider, Scorpion, or Multiple Stings", "category": "toxicology_bites", "severity": "high", "summary": "Severe pain, muscle cramps, swelling, or systemic symptoms after spider bite, scorpion sting, or swarm stings." },
 
     { "card_id": "building-fire-evacuation", "title": "Building Fire & Smoke Inhalation", "category": "fire_hazmat_electrical", "severity": "critical", "summary": "Active indoor fire, heavy smoke, trapped in room, or soot around mouth/nose." },
     { "card_id": "electrical-shock-electrocution", "title": "Electrical Shock / Downed Power Line", "category": "fire_hazmat_electrical", "severity": "critical", "summary": "Contact with live wire, appliance, or downed utility line; isolate power before touching." },

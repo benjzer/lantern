@@ -1,0 +1,97 @@
+{
+  "card_id": "carbon-monoxide-poisoning",
+  "version": 1,
+  "title": "Carbon Monoxide / Toxic Gas Exposure",
+  "category": "toxicology_bites",
+  "severity": "critical",
+  "summary": "Immediate evacuation and medical care when a CO alarm sounds, toxic gas is present, or people indoors develop sudden headache, nausea, or dizziness.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "carbon monoxide",
+    "CO alarm",
+    "CO detector",
+    "toxic gas",
+    "exhaust fumes",
+    "generator indoors",
+    "everyone dizzy",
+    "gas poisoning",
+    "furnace leak",
+    "odorless gas"
+  ],
+  "do_not": [
+    "Do not stay inside to locate the source, open windows, or turn off appliances if an alarm is sounding or people feel sick.",
+    "Do not enter a room or garage where someone collapsed from toxic gas without breathing apparatus.",
+    "Do not re-enter the building until the fire department clears it with calibrated gas detectors."
+  ],
+  "decision_tree": {
+    "root_node_id": "evacuate_to_fresh_air",
+    "nodes": {
+      "evacuate_to_fresh_air": {
+        "id": "evacuate_to_fresh_air",
+        "type": "action",
+        "headline": "Get Everyone Into Fresh Air Now",
+        "instruction": "Move all people (and pets if immediately at hand) OUTSIDE into fresh air right now. Do not stop for belongings. Leave doors propped open as you exit only if it takes no extra time. Call 911 / 112 once outside.",
+        "call_emergency_prompt": true,
+        "warning": "Carbon monoxide is invisible and odorless — you can lose consciousness within minutes.",
+        "options": [
+          { "label": "Everyone is safely outside in fresh air", "next_node_id": "assess_victims", "style": "primary" },
+          { "label": "Someone is unconscious or trapped inside", "next_node_id": "trapped_call_fire", "style": "danger" }
+        ]
+      },
+      "trapped_call_fire": {
+        "id": "trapped_call_fire",
+        "type": "terminal",
+        "headline": "Do Not Re-Enter — Call Fire & EMS Immediately",
+        "instruction": "Call 911 / 112 right away and tell dispatchers there is suspected carbon monoxide or toxic gas with a person trapped inside. Stay upwind outdoors and wait for firefighters with self-contained breathing apparatus. Attempting rescue without air supply often creates a second victim.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "assess_victims": {
+        "id": "assess_victims",
+        "type": "question",
+        "headline": "Check Everyone for Poisoning Symptoms",
+        "instruction": "Check all evacuees for headache, dizziness, nausea, vomiting, confusion, chest pain, drowsiness, or collapse. Is anyone unresponsive, symptomatic, pregnant, an infant, or elderly?",
+        "options": [
+          { "label": "Unresponsive or not breathing", "next_node_id": "co_cpr_and_ems", "style": "danger" },
+          { "label": "Awake with symptoms (or pregnant / vulnerable)", "next_node_id": "co_medical_eval", "style": "primary" },
+          { "label": "No symptoms at all (alarm sounded only)", "next_node_id": "alarm_only_followup", "style": "secondary" }
+        ]
+      },
+      "co_cpr_and_ems": {
+        "id": "co_cpr_and_ems",
+        "type": "terminal",
+        "headline": "Start CPR / Recovery Position & Wait for Oxygen",
+        "instruction": "Ensure 911 / 112 is on the way. If the person is not breathing normally, begin CPR immediately (100–120 chest compressions/min). If unconscious but breathing, place on their side in the recovery position and monitor closely. EMS will provide high-flow oxygen immediately on arrival.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
+      "co_medical_eval": {
+        "id": "co_medical_eval",
+        "type": "terminal",
+        "headline": "Rest Quietly & Get Urgent Oxygen Evaluation",
+        "instruction": "Have everyone rest quietly in fresh air — physical exertion increases oxygen demand. Get immediate EMS or emergency room evaluation for high-flow oxygen therapy and carbon monoxide blood testing, even if symptoms improve outdoors. Do NOT re-enter the building until cleared by firefighters.",
+        "options": []
+      },
+      "alarm_only_followup": {
+        "id": "alarm_only_followup",
+        "type": "terminal",
+        "headline": "Stay Outside Until Fire Department Clears Building",
+        "instruction": "Call 911 / 112 or the local fire department to test the building with professional CO meters. Do NOT go back inside to silence the alarm or inspect heaters, stoves, or generators. Seek medical attention immediately if anyone develops a headache, nausea, or dizziness.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "CDC — Carbon Monoxide Poisoning Prevention & Response",
+      "url": "https://www.cdc.gov/carbon-monoxide/about/index.html",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    },
+    {
+      "name": "NFPA — Carbon Monoxide Safety",
+      "url": "https://www.nfpa.org/education-and-research/home-fire-safety/carbon-monoxide",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "updated_at": "2026-11-28T00:00:00Z"
+}

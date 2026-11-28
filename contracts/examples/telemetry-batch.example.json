@@ -1,0 +1,20 @@
+{
+  "events": [
+    {
+      "query_text": "dad fell over clutching chest not breathing pls help",
+      "predicted_card_ids": ["cpr-adult-unresponsive", "heart-attack-chest-pain"],
+      "selected_card_id": "cpr-adult-unresponsive",
+      "adapter_version": 2,
+      "latency_ms": 215,
+      "created_at": "2026-11-28T12:14:05Z"
+    },
+    {
+      "query_text": "kid ate peanuts lips swelling cant breathe",
+      "predicted_card_ids": ["anaphylaxis-allergic-reaction", "asthma-severe-breathing"],
+      "selected_card_id": "anaphylaxis-allergic-reaction",
+      "adapter_version": 2,
+      "latency_ms": 188,
+      "created_at": "2026-11-28T12:18:42Z"
+    }
+  ]
+}

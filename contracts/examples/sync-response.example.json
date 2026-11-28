@@ -1,0 +1,68 @@
+{
+  "server_time": "2026-11-28T12:30:00Z",
+  "latest_cards_version": 2,
+  "updated_cards": [
+    {
+      "card_id": "cpr-adult-unresponsive",
+      "version": 2,
+      "title": "Unresponsive Adult / Cardiac Arrest (CPR & AED)",
+      "category": "cardiac_respiratory",
+      "severity": "critical",
+      "summary": "Immediate steps when an adult collapses, does not respond, and is not breathing normally or only gasping.",
+      "call_emergency_immediately": true,
+      "keywords": ["cpr", "cardiac arrest", "collapsed", "not breathing", "unresponsive", "aed"],
+      "do_not": [
+        "Do not delay chest compressions to search for a pulse if you are untrained.",
+        "Do not stop compressions for more than 10 seconds."
+      ],
+      "decision_tree": {
+        "root_node_id": "scene_safety",
+        "nodes": {
+          "scene_safety": {
+            "id": "scene_safety",
+            "type": "question",
+            "headline": "Check Scene Safety",
+            "instruction": "Look around for traffic, fire, electricity, or violence. Only approach if safe.",
+            "options": [
+              { "label": "Scene is safe", "next_node_id": "start_cpr", "style": "primary" }
+            ]
+          },
+          "start_cpr": {
+            "id": "start_cpr",
+            "type": "terminal",
+            "headline": "Call 911 / 112 & Push Hard and Fast",
+            "instruction": "Push center of chest 5–6 cm deep at 100–120 compressions per minute until EMS or an AED takes over.",
+            "timer_seconds": 120,
+            "call_emergency_prompt": true,
+            "options": []
+          }
+        }
+      },
+      "sources": [
+        {
+          "name": "American Heart Association — Hands-Only CPR",
+          "url": "https://cpr.heart.org/en/cpr-courses-and-kits/hands-only-cpr",
+          "retrieved_at": "2026-11-28T12:00:00Z"
+        }
+      ],
+      "updated_at": "2026-11-28T12:00:00Z"
+    }
+  ],
+  "deleted_card_ids": [],
+  "adapter_update_available": true,
+  "latest_model": {
+    "adapter_version": 2,
+    "distil_slm_id": "slm_lantern_smollm2_135m_v2",
+    "base_model_id": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "base_model_gguf_url": "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf",
+    "base_model_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "adapter_download_url": "/api/models/2/adapter",
+    "adapter_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    "adapter_size_bytes": 4194304,
+    "lora_rank": 16,
+    "eval_score": 0.91,
+    "system_prompt": "You are an offline first-response emergency router. Given a user's free-form description of an emergency situation, return ONLY a valid JSON object of the form {\"card_ids\": [\"<id1>\", ...]} listing 1 to 3 matching canonical card_ids from the approved emergency taxonomy, ordered from most urgent/relevant to least. Return {\"card_ids\": []} only if the input is clearly not an emergency.",
+    "cards_version_trained_on": 2,
+    "created_at": "2026-11-28T12:00:00Z"
+  }
+}
