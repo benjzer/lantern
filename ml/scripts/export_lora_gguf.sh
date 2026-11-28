@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Convert a Distil Labs model.tar (containing model-adapter/) into a mobile-ready GGUF LoRA adapter.
+# Safely convert a Distil Labs model.tar (containing model-adapter/) into a mobile-ready GGUF LoRA adapter.
 # Usage:
 #   ./ml/scripts/export_lora_gguf.sh \
 #     --tar ./artifacts/model.tar \
@@ -32,8 +32,29 @@ fi
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
-echo "[1/3] Extracting $TAR_PATH -> $WORK_DIR"
-tar -xf "$TAR_PATH" -C "$WORK_DIR"
+echo "[1/3] Validating and safely extracting $TAR_PATH -> $WORK_DIR"
+python3 - "$TAR_PATH" "$WORK_DIR" <<'PY'
+import os, sys, tarfile
+from pathlib import Path
+
+tar_path = Path(sys.argv[1]).resolve()
+work_dir = Path(sys.argv[2]).resolve()
+
+with tarfile.open(tar_path, "r:*") as tf:
+    members = tf.getmembers()
+    for m in members:
+        if m.issym() or m.islnk() or m.isdev() or m.isfifo():
+            raise SystemExit(f"Security error: archive contains disallowed special/link entry: {m.name}")
+        if not (m.isfile() or m.isdir()):
+            raise SystemExit(f"Security error: archive contains unsupported entry type: {m.name}")
+        member_path = Path(m.name)
+        if member_path.is_absolute() or ".." in member_path.parts:
+            raise SystemExit(f"Security error: archive entry escapes extraction directory: {m.name}")
+        dest = (work_dir / member_path).resolve()
+        if dest != work_dir and work_dir not in dest.parents:
+            raise SystemExit(f"Security error: resolved path outside workspace: {m.name}")
+    tf.extractall(path=work_dir, members=members, filter="data")
+PY
 
 if [[ ! -d "$WORK_DIR/model-adapter" ]]; then
   echo "Error: model-adapter/ not found inside $TAR_PATH" >&2

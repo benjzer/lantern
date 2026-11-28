@@ -3,12 +3,12 @@ services:
     image: clickhouse/clickhouse-server:24.8-alpine
     container_name: lantern-clickhouse
     ports:
-      - "8123:8123"
-      - "9000:9000"
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
     environment:
       CLICKHOUSE_DB: emergency_assistant
       CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
-      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-hackathon_dev_password}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
     volumes:
       - clickhouse_data:/var/lib/clickhouse
@@ -28,20 +28,21 @@ services:
       clickhouse:
         condition: service_healthy
     ports:
-      - "8000:8080"
+      - "127.0.0.1:8000:8080"
     environment:
       PORT: "8080"
       CLICKHOUSE_HOST: clickhouse
       CLICKHOUSE_PORT: "8123"
       CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
-      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-hackathon_dev_password}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
       CLICKHOUSE_DATABASE: emergency_assistant
       TAVILY_API_KEY: ${TAVILY_API_KEY:-}
       DISTIL_API_KEY: ${DISTIL_API_KEY:-}
       DISTIL_BASE_DATASET_ID: ${DISTIL_BASE_DATASET_ID:-}
       EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
-      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
-      ALLOW_UNAUTHENTICATED_ADMIN: ${ALLOW_UNAUTHENTICATED_ADMIN:-false}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:?Set ADMIN_API_KEY in .env}
+      CLIENT_API_KEY: ${CLIENT_API_KEY:?Set CLIENT_API_KEY in .env}
+      BUNDLE_SIGNING_SECRET: ${BUNDLE_SIGNING_SECRET:-}
 
   worker:
     build:
@@ -56,7 +57,7 @@ services:
       CLICKHOUSE_HOST: clickhouse
       CLICKHOUSE_PORT: "8123"
       CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
-      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-hackathon_dev_password}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
       CLICKHOUSE_DATABASE: emergency_assistant
       TAVILY_API_KEY: ${TAVILY_API_KEY:-}
       DISTIL_API_KEY: ${DISTIL_API_KEY:-}

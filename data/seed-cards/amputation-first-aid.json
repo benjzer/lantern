@@ -23,8 +23,28 @@
     "Do not loosen or remove a tourniquet once applied; leave it for hospital surgeons."
   ],
   "decision_tree": {
-    "root_node_id": "control_bleeding_first",
+    "root_node_id": "scene_safety",
     "nodes": {
+      "scene_safety": {
+        "id": "scene_safety",
+        "type": "question",
+        "headline": "Confirm Scene & Machinery Are Safe",
+        "instruction": "Call 911 / 112 immediately. Before approaching or touching the injured person, confirm power saws, heavy machinery, traffic, or electrical hazards are shut off, locked out, or cleared.",
+        "warning": "Do not reach into active machinery or live traffic to rescue a victim or retrieve a severed part.",
+        "call_emergency_prompt": true,
+        "options": [
+          { "label": "Scene is safe & hazard isolated", "next_node_id": "control_bleeding_first", "style": "primary" },
+          { "label": "Active hazard still present", "next_node_id": "stay_back_call", "style": "danger" }
+        ]
+      },
+      "stay_back_call": {
+        "id": "stay_back_call",
+        "type": "terminal",
+        "headline": "Stay Clear & Direct Emergency Responders",
+        "instruction": "Keep bystanders back at a safe distance. Stay on the line with 911 / 112 and report the exact hazard (live machinery, pinned victim, or traffic) so rescue crews bring lockout and extrication tools.",
+        "call_emergency_prompt": true,
+        "options": []
+      },
       "control_bleeding_first": {
         "id": "control_bleeding_first",
         "type": "question",

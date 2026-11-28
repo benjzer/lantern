@@ -1,4 +1,6 @@
-# Hardened, minimal, non-root Dockerfile (Aikido-friendly & Google Cloud Run ready)
+# Hardened, minimal, non-root Dockerfile (Aikido-friendly & Google Cloud Run ready).
+# Production MUST terminate TLS/HTTPS upstream (e.g. Cloud Run managed TLS) and set
+# ADMIN_API_KEY, CLIENT_API_KEY, and BUNDLE_SIGNING_SECRET via Secret Manager.
 FROM python:3.12-slim AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

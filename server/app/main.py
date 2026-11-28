@@ -1,51 +1,55 @@
 """FastAPI backend for Lantern (Offline Emergency Assistant).
 
-Public mobile routes:
+Public read routes:
   - GET  /health
-  - GET  /api/sync
+  - GET  /api/sync   (monotonic global sync_revision delta + tombstones + optional HMAC signature)
   - GET  /api/cards, /api/cards/{card_id}
   - GET  /api/models/latest, /api/models/{version}/adapter
-  - POST /api/devices/register
-  - POST /api/telemetry
 
-Admin-protected pipeline routes (require X-Admin-Key header; keys read from env only):
-  - POST /api/tavily/scan
-  - POST /api/pipeline/run   (ideal target for Google Cloud Scheduler or live demo button)
-  - GET  /api/pipeline/runs
-  - POST /api/models/publish
+Client-authenticated write routes (require X-Client-Key header):
+  - POST /api/devices/register
+  - POST /api/telemetry   (strictly anonymized: SHA-256 query hash only, never raw narratives)
+
+Admin-authenticated routes (require X-Admin-Key header; deny-by-default):
+  - DELETE /api/cards/{card_id}
+  - POST   /api/tavily/scan
+  - POST   /api/pipeline/run
+  - GET    /api/pipeline/runs
+  - POST   /api/models/publish
 """
 
 from __future__ import annotations
 
+import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from app.auth import require_admin_key
+from app.auth import compute_bundle_signature, require_admin_key, require_client_key
 from app.store import ROOT_DIR, store
 from workers.notifier import notify_devices_of_update
 from workers.pipeline import run_update_pipeline
 from workers.tavily_scanner import run_emergency_scan
 
-ADAPTERS_DIR = Path(os.getenv("ADAPTERS_DIR", str(ROOT_DIR / "ml" / "artifacts")))
+ADAPTERS_DIR = Path(os.getenv("ADAPTERS_DIR", str(ROOT_DIR / "ml" / "artifacts"))).resolve()
 
 app = FastAPI(
     title="Lantern API",
-    version="0.2.0",
+    version="0.3.0",
 )
 
 
 class ScanRequest(BaseModel):
-    topic: str | None = None
+    topic: str | None = Field(default=None, max_length=200)
 
 
 class PipelineRunRequest(BaseModel):
-    topics: list[str] | None = None
+    topics: list[str] | None = Field(default=None, max_length=10)
     dry_run: bool = False
     trigger_retrain: bool = False
 
@@ -60,31 +64,31 @@ class DeviceRegistration(BaseModel):
 
 class ModelReleasePublish(BaseModel):
     adapter_version: int = Field(ge=1)
-    distil_slm_id: str = ""
-    base_model_id: str
-    base_model_gguf_url: str
-    base_model_sha256: str
-    adapter_download_url: str
-    adapter_sha256: str
+    distil_slm_id: str = Field(default="", max_length=128)
+    base_model_id: str = Field(max_length=160)
+    base_model_gguf_url: str = Field(max_length=512)
+    base_model_sha256: str = Field(max_length=128)
+    adapter_download_url: str = Field(max_length=512)
+    adapter_sha256: str = Field(max_length=128)
     adapter_size_bytes: int = Field(ge=0)
-    lora_rank: int = 16
-    eval_score: float = 0.0
-    system_prompt: str
+    lora_rank: int = Field(default=32, ge=8, le=512)
+    eval_score: float = Field(default=0.0, ge=0.0, le=1.0)
+    system_prompt: str = Field(max_length=16000)
     cards_version_trained_on: int = Field(ge=1)
     notify_devices: bool = True
 
 
 class TelemetryEvent(BaseModel):
-    query_text: str
-    predicted_card_ids: list[str]
-    selected_card_id: str
-    adapter_version: int
-    latency_ms: int = 0
-    created_at: str
+    query_sha256: str = Field(pattern="^[a-f0-9]{64}$")
+    predicted_card_ids: list[str] = Field(default_factory=list, max_length=5)
+    selected_card_id: str = Field(min_length=1, max_length=80)
+    adapter_version: int = Field(ge=0)
+    latency_ms: int = Field(default=0, ge=0, le=600000)
+    created_at: str = Field(max_length=64)
 
 
 class TelemetryBatch(BaseModel):
-    events: list[TelemetryEvent]
+    events: list[TelemetryEvent] = Field(min_length=1, max_length=100)
 
 
 @app.get("/health")
@@ -106,6 +110,14 @@ def get_card(card_id: str) -> dict[str, Any]:
     return card
 
 
+@app.delete("/api/cards/{card_id}", dependencies=[Depends(require_admin_key)])
+def delete_card(card_id: str) -> dict[str, Any]:
+    new_rev = store.soft_delete_card(card_id)
+    if new_rev is None:
+        raise HTTPException(status_code=404, detail=f"Card '{card_id}' not found")
+    return {"card_id": card_id, "deleted": True, "sync_revision": new_rev}
+
+
 @app.get("/api/models/latest")
 def get_latest_model() -> dict[str, Any]:
     return store.get_latest_model()
@@ -113,8 +125,10 @@ def get_latest_model() -> dict[str, Any]:
 
 @app.get("/api/models/{version}/adapter")
 def download_adapter(version: int) -> FileResponse:
-    adapter_file = ADAPTERS_DIR / f"adapter-v{version}.gguf"
-    if not adapter_file.exists():
+    if version < 1 or version > 100000:
+        raise HTTPException(status_code=400, detail="Invalid adapter version")
+    adapter_file = (ADAPTERS_DIR / f"adapter-v{version}.gguf").resolve()
+    if adapter_file.parent != ADAPTERS_DIR or not adapter_file.is_file():
         raise HTTPException(status_code=404, detail=f"Adapter v{version} not found")
     return FileResponse(
         path=adapter_file,
@@ -127,27 +141,43 @@ def download_adapter(version: int) -> FileResponse:
 def sync_bundle(
     cards_version: int = Query(default=0, ge=0),
     adapter_version: int = Query(default=0, ge=0),
-) -> dict[str, Any]:
-    latest_cards_version, updated_cards = store.list_cards(since_version=cards_version)
+) -> Response:
+    latest_cards_version, updated_cards, deleted_card_ids = store.list_sync_delta(
+        since_revision=cards_version
+    )
     latest_model = store.get_latest_model()
     adapter_update_available = int(latest_model["adapter_version"]) > adapter_version
 
-    return {
+    payload = {
         "server_time": datetime.now(timezone.utc).isoformat(),
         "latest_cards_version": latest_cards_version,
         "updated_cards": updated_cards,
-        "deleted_card_ids": [],
+        "deleted_card_ids": deleted_card_ids,
         "adapter_update_available": adapter_update_available,
         "latest_model": latest_model if adapter_update_available else None,
     }
+    body = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    headers: dict[str, str] = {}
+    sig = compute_bundle_signature(body)
+    if sig:
+        headers["X-Lantern-Signature"] = sig
+    return Response(content=body, media_type="application/json", headers=headers)
 
 
-@app.post("/api/devices/register", status_code=201)
+@app.post(
+    "/api/devices/register",
+    status_code=201,
+    dependencies=[Depends(require_client_key)],
+)
 def register_device(body: DeviceRegistration) -> dict[str, Any]:
     return store.register_device(body.model_dump())
 
 
-@app.post("/api/telemetry", status_code=202)
+@app.post(
+    "/api/telemetry",
+    status_code=202,
+    dependencies=[Depends(require_client_key)],
+)
 def ingest_telemetry(batch: TelemetryBatch) -> dict[str, Any]:
     accepted = store.record_telemetry([e.model_dump() for e in batch.events])
     return {"accepted": accepted}

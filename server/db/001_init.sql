@@ -3,10 +3,13 @@
 
 CREATE DATABASE IF NOT EXISTS emergency_assistant;
 
--- 1. Versioned emergency plan cards (ReplacingMergeTree enables clean incremental sync)
+-- 1. Versioned emergency plan cards with a globally monotonic sync_revision
+--    ReplacingMergeTree(sync_revision) guarantees incremental /api/sync cursors
+--    never skip independently updated cards and properly propagate deletions.
 CREATE TABLE IF NOT EXISTS emergency_assistant.cards (
     card_id String,
     version UInt32,
+    sync_revision UInt64,
     title String,
     category LowCardinality(String),
     severity LowCardinality(String),
@@ -17,7 +20,7 @@ CREATE TABLE IF NOT EXISTS emergency_assistant.cards (
     is_deleted UInt8 DEFAULT 0,
     updated_at DateTime64(3, 'UTC')
 )
-ENGINE = ReplacingMergeTree(version)
+ENGINE = ReplacingMergeTree(sync_revision)
 ORDER BY (card_id);
 
 -- 2. Distil Labs fine-tuned LoRA adapter releases
@@ -54,11 +57,10 @@ CREATE TABLE IF NOT EXISTS emergency_assistant.knowledge_ingest (
 ENGINE = MergeTree()
 ORDER BY (discovered_at, status);
 
--- 4. Anonymized offline triage logs synced back when phones come online
---    Can be exported as Distil Labs traces to continuously improve the student model.
+-- 4. Strictly anonymized offline triage telemetry (SHA-256 query hash only; NO raw health narratives)
 CREATE TABLE IF NOT EXISTS emergency_assistant.triage_telemetry (
     event_id UUID DEFAULT generateUUIDv4(),
-    query_text String,
+    query_sha256 FixedString(64),
     predicted_card_ids Array(String),
     selected_card_id String,
     adapter_version UInt32,
@@ -73,7 +75,7 @@ CREATE TABLE IF NOT EXISTS emergency_assistant.device_tokens (
     device_id String,
     push_token String,
     platform LowCardinality(String), -- ios | android | web
-    cards_version UInt32 DEFAULT 0,
+    cards_version UInt64 DEFAULT 0,
     adapter_version UInt32 DEFAULT 0,
     is_active UInt8 DEFAULT 1,
     updated_at DateTime64(3, 'UTC') DEFAULT now64(3)

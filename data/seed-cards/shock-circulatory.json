@@ -41,11 +41,11 @@
       "check_position_safety": {
         "id": "check_position_safety",
         "type": "question",
-        "headline": "Check for Spine, Head, or Leg Injuries",
-        "instruction": "Before elevating the legs, check whether the person has a suspected head, neck, back, pelvic, or leg injury, or is having severe trouble breathing.",
+        "headline": "Check Head, Spine, Pelvis, Legs & Breathing",
+        "instruction": "Before elevating the legs, confirm there is NO suspected head, neck, back/spine, pelvic/hip, or leg injury, AND the person is breathing comfortably. If unsure about any of these, do NOT elevate the legs.",
         "options": [
-          { "label": "No spine/leg injury & breathing okay", "next_node_id": "lay_flat_elevate", "style": "primary" },
-          { "label": "Suspected spine/leg injury or hard to breathe", "next_node_id": "keep_still_position", "style": "danger" }
+          { "label": "Confirmed NO head/neck/back/pelvic/leg injury & breathing okay", "next_node_id": "lay_flat_elevate", "style": "primary" },
+          { "label": "Any suspected head/spine/pelvic/leg injury, unsure, or hard to breathe", "next_node_id": "keep_still_position", "style": "danger" }
         ]
       },
       "lay_flat_elevate": {

@@ -1,9 +1,22 @@
-"""Storage abstraction backed by ClickHouse with automatic local seed-file fallback."""
+"""Storage abstraction backed by ClickHouse with bounded in-memory fallback.
+
+Key invariants:
+  - Global monotonic `sync_revision` across all card updates & soft-deletes so single-cursor
+    `/api/sync?cards_version=<rev>` never skips independently updated cards.
+  - ClickHouse rows are merged over the seeded catalog (never hiding untouched seed cards)
+    and soft-delete tombstones (`is_deleted = 1`) are filtered from active reads and
+    propagated via `deleted_card_ids`.
+  - In-memory fallback structures are strictly bounded to prevent resource exhaustion.
+  - Telemetry stores only SHA-256 query hashes (never raw free-text user health narratives).
+"""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import threading
+from collections import OrderedDict, deque
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -15,6 +28,11 @@ DEFAULT_BASE_GGUF_URL = (
     "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/"
     "SmolLM2-135M-Instruct-Q4_K_M.gguf"
 )
+
+MAX_DEVICES_IN_MEMORY = 5000
+MAX_TELEMETRY_IN_MEMORY = 1000
+MAX_INGEST_IN_MEMORY = 500
+MAX_PIPELINE_RUNS_IN_MEMORY = 50
 
 
 def utc_now_iso() -> str:
@@ -32,15 +50,15 @@ def load_seed_cards_from_disk() -> list[dict[str, Any]]:
 
 
 class LanternStore:
-    """Reads/writes cards, model releases, devices, telemetry, and pipeline runs.
-
-    Uses ClickHouse when CLICKHOUSE_HOST is set; otherwise keeps an in-memory store
-    pre-populated from data/seed-cards/*.json so local/offline development always works.
-    """
+    """ClickHouse-backed store with bounded in-memory seed fallback."""
 
     def __init__(self) -> None:
-        self._cards: dict[str, dict[str, Any]] = {
-            c["card_id"]: c for c in load_seed_cards_from_disk()
+        self._lock = threading.Lock()
+        self._sync_revision: int = 1
+        # Map card_id -> {"sync_revision": int, "is_deleted": bool, "card": dict | None}
+        self._card_records: dict[str, dict[str, Any]] = {
+            c["card_id"]: {"sync_revision": 1, "is_deleted": False, "card": c}
+            for c in load_seed_cards_from_disk()
         }
         self._model_releases: list[dict[str, Any]] = [
             {
@@ -52,7 +70,7 @@ class LanternStore:
                 "adapter_download_url": "/api/models/1/adapter",
                 "adapter_sha256": "",
                 "adapter_size_bytes": 0,
-                "lora_rank": 16,
+                "lora_rank": 32,
                 "eval_score": 0.0,
                 "system_prompt": (
                     'You are an offline first-response emergency router. Output ONLY valid JSON '
@@ -62,10 +80,10 @@ class LanternStore:
                 "created_at": utc_now_iso(),
             }
         ]
-        self._devices: dict[str, dict[str, Any]] = {}
-        self._knowledge_ingest: list[dict[str, Any]] = []
-        self._telemetry: list[dict[str, Any]] = []
-        self._pipeline_runs: list[dict[str, Any]] = []
+        self._devices: OrderedDict[str, dict[str, Any]] = OrderedDict()
+        self._knowledge_ingest: deque[dict[str, Any]] = deque(maxlen=MAX_INGEST_IN_MEMORY)
+        self._telemetry: deque[dict[str, Any]] = deque(maxlen=MAX_TELEMETRY_IN_MEMORY)
+        self._pipeline_runs: deque[dict[str, Any]] = deque(maxlen=MAX_PIPELINE_RUNS_IN_MEMORY)
 
     def _ch_client(self):
         host = os.getenv("CLICKHOUSE_HOST", "").strip()
@@ -95,36 +113,71 @@ class LanternStore:
         except Exception:
             return "unreachable_fallback"
 
-    def list_cards(self, since_version: int = 0) -> tuple[int, list[dict[str, Any]]]:
+    def _merged_card_records(self) -> dict[str, dict[str, Any]]:
+        """Merge ClickHouse rows over seeded records so untouched seed cards are never dropped."""
+        with self._lock:
+            merged = {cid: dict(rec) for cid, rec in self._card_records.items()}
+
         client = self._ch_client()
         if client is not None:
             try:
                 rows = client.query(
-                    "SELECT version, card_json FROM cards FINAL WHERE is_deleted = 0"
+                    "SELECT card_id, sync_revision, card_json, is_deleted FROM cards FINAL"
                 ).result_rows
-                if rows:
-                    all_cards = [json.loads(r[1]) for r in rows]
-                    latest_v = max(int(r[0]) for r in rows)
-                    filtered = [c for c in all_cards if int(c.get("version", 1)) > since_version]
-                    return latest_v, filtered
+                for cid, sync_rev, card_json, is_del in rows:
+                    rev_int = int(sync_rev)
+                    existing = merged.get(cid)
+                    if existing is None or rev_int >= int(existing["sync_revision"]):
+                        merged[cid] = {
+                            "sync_revision": rev_int,
+                            "is_deleted": bool(is_del),
+                            "card": None if is_del else json.loads(card_json),
+                        }
             except Exception:
                 pass
+        return merged
 
-        all_cards = list(self._cards.values())
-        latest_v = max((int(c.get("version", 1)) for c in all_cards), default=0)
-        filtered = [c for c in all_cards if int(c.get("version", 1)) > since_version]
-        return latest_v, filtered
+    def _next_sync_revision(self) -> int:
+        merged = self._merged_card_records()
+        current_max = max((int(r["sync_revision"]) for r in merged.values()), default=0)
+        with self._lock:
+            self._sync_revision = max(self._sync_revision, current_max) + 1
+            return self._sync_revision
+
+    def list_sync_delta(self, since_revision: int = 0) -> tuple[int, list[dict[str, Any]], list[str]]:
+        """Return (latest_sync_revision, updated_active_cards, deleted_card_ids)."""
+        merged = self._merged_card_records()
+        latest_rev = max((int(r["sync_revision"]) for r in merged.values()), default=0)
+        updated: list[dict[str, Any]] = []
+        deleted: list[str] = []
+        for cid, rec in sorted(merged.items()):
+            if int(rec["sync_revision"]) <= since_revision:
+                continue
+            if rec["is_deleted"]:
+                deleted.append(cid)
+            elif rec["card"] is not None:
+                updated.append(rec["card"])
+        return latest_rev, updated, deleted
+
+    def list_cards(self, since_version: int = 0) -> tuple[int, list[dict[str, Any]]]:
+        latest_rev, updated, _ = self.list_sync_delta(since_revision=since_version)
+        return latest_rev, updated
 
     def get_card(self, card_id: str) -> dict[str, Any] | None:
-        _, cards = self.list_cards(since_version=0)
-        for c in cards:
-            if c.get("card_id") == card_id:
-                return c
-        return None
+        rec = self._merged_card_records().get(card_id)
+        if not rec or rec["is_deleted"]:
+            return None
+        return rec["card"]
 
     def upsert_card(self, card: dict[str, Any]) -> dict[str, Any]:
         cid = card["card_id"]
-        self._cards[cid] = card
+        next_rev = self._next_sync_revision()
+        with self._lock:
+            self._card_records[cid] = {
+                "sync_revision": next_rev,
+                "is_deleted": False,
+                "card": card,
+            }
         client = self._ch_client()
         if client is not None:
             try:
@@ -134,6 +187,7 @@ class LanternStore:
                         [
                             cid,
                             int(card["version"]),
+                            next_rev,
                             card["title"],
                             card["category"],
                             card["severity"],
@@ -148,6 +202,7 @@ class LanternStore:
                     column_names=[
                         "card_id",
                         "version",
+                        "sync_revision",
                         "title",
                         "category",
                         "severity",
@@ -162,6 +217,60 @@ class LanternStore:
             except Exception:
                 pass
         return card
+
+    def soft_delete_card(self, card_id: str) -> int | None:
+        """Mark a card as soft-deleted and bump global sync_revision so phones receive the tombstone."""
+        existing = self._merged_card_records().get(card_id)
+        if existing is None or existing["is_deleted"]:
+            return None
+        next_rev = self._next_sync_revision()
+        prev_card = existing.get("card") or {}
+        next_ver = int(prev_card.get("version", 1)) + 1
+        with self._lock:
+            self._card_records[card_id] = {
+                "sync_revision": next_rev,
+                "is_deleted": True,
+                "card": None,
+            }
+        client = self._ch_client()
+        if client is not None:
+            try:
+                client.insert(
+                    "cards",
+                    [
+                        [
+                            card_id,
+                            next_ver,
+                            next_rev,
+                            str(prev_card.get("title", "")),
+                            str(prev_card.get("category", "safety_crisis")),
+                            str(prev_card.get("severity", "moderate")),
+                            "",
+                            0,
+                            [],
+                            "{}",
+                            1,
+                            datetime.now(timezone.utc),
+                        ]
+                    ],
+                    column_names=[
+                        "card_id",
+                        "version",
+                        "sync_revision",
+                        "title",
+                        "category",
+                        "severity",
+                        "summary",
+                        "call_emergency_immediately",
+                        "keywords",
+                        "card_json",
+                        "is_deleted",
+                        "updated_at",
+                    ],
+                )
+            except Exception:
+                pass
+        return next_rev
 
     def get_latest_model(self) -> dict[str, Any]:
         client = self._ch_client()
@@ -193,10 +302,13 @@ class LanternStore:
                     }
             except Exception:
                 pass
-        return max(self._model_releases, key=lambda m: int(m["adapter_version"]))
+        with self._lock:
+            return max(self._model_releases, key=lambda m: int(m["adapter_version"]))
 
     def publish_model_release(self, release: dict[str, Any]) -> dict[str, Any]:
-        self._model_releases.append(release)
+        with self._lock:
+            self._model_releases.append(release)
+            self._model_releases = self._model_releases[-50:]
         client = self._ch_client()
         if client is not None:
             try:
@@ -212,7 +324,7 @@ class LanternStore:
                             release["adapter_download_url"],
                             release["adapter_sha256"],
                             int(release["adapter_size_bytes"]),
-                            int(release.get("lora_rank", 16)),
+                            int(release.get("lora_rank", 32)),
                             float(release.get("eval_score", 0.0)),
                             release["system_prompt"],
                             int(release.get("cards_version_trained_on", 1)),
@@ -243,7 +355,13 @@ class LanternStore:
 
     def register_device(self, device: dict[str, Any]) -> dict[str, Any]:
         record = {**device, "updated_at": utc_now_iso()}
-        self._devices[device["device_id"]] = record
+        with self._lock:
+            did = device["device_id"]
+            if did in self._devices:
+                self._devices.move_to_end(did)
+            self._devices[did] = record
+            while len(self._devices) > MAX_DEVICES_IN_MEMORY:
+                self._devices.popitem(last=False)
         client = self._ch_client()
         if client is not None:
             try:
@@ -280,7 +398,7 @@ class LanternStore:
             try:
                 rows = client.query(
                     "SELECT device_id, push_token, platform, cards_version, adapter_version "
-                    "FROM device_tokens FINAL WHERE is_active = 1"
+                    "FROM device_tokens FINAL WHERE is_active = 1 LIMIT 5000"
                 ).result_rows
                 if rows:
                     return [
@@ -295,12 +413,14 @@ class LanternStore:
                     ]
             except Exception:
                 pass
-        return list(self._devices.values())
+        with self._lock:
+            return list(self._devices.values())
 
     def record_knowledge_items(self, query: str, items: list[dict[str, Any]]) -> int:
         now = datetime.now(timezone.utc)
-        for item in items:
-            self._knowledge_ingest.append({"query": query, **item, "discovered_at": now.isoformat()})
+        with self._lock:
+            for item in items:
+                self._knowledge_ingest.append({"query": query, **item, "discovered_at": now.isoformat()})
         client = self._ch_client()
         if client is not None and items:
             try:
@@ -333,25 +453,45 @@ class LanternStore:
         return len(items)
 
     def record_telemetry(self, events: list[dict[str, Any]]) -> int:
-        self._telemetry.extend(events)
+        """Persist strictly anonymized telemetry (SHA-256 hash only; never raw health narratives)."""
+        sanitized: list[dict[str, Any]] = []
+        for ev in events:
+            q_hash = ev.get("query_sha256")
+            if not q_hash:
+                raw = str(ev.get("query_text", ""))
+                q_hash = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+            sanitized.append(
+                {
+                    "query_sha256": q_hash,
+                    "predicted_card_ids": list(ev.get("predicted_card_ids", []))[:5],
+                    "selected_card_id": str(ev["selected_card_id"]),
+                    "adapter_version": int(ev.get("adapter_version", 0)),
+                    "latency_ms": int(ev.get("latency_ms", 0)),
+                    "created_at": str(ev.get("created_at") or utc_now_iso()),
+                }
+            )
+
+        with self._lock:
+            self._telemetry.extend(sanitized)
+
         client = self._ch_client()
-        if client is not None and events:
+        if client is not None and sanitized:
             try:
                 client.insert(
                     "triage_telemetry",
                     [
                         [
-                            ev["query_text"],
-                            list(ev.get("predicted_card_ids", [])),
+                            ev["query_sha256"],
+                            ev["predicted_card_ids"],
                             ev["selected_card_id"],
-                            int(ev.get("adapter_version", 0)),
-                            int(ev.get("latency_ms", 0)),
+                            ev["adapter_version"],
+                            ev["latency_ms"],
                             datetime.now(timezone.utc),
                         ]
-                        for ev in events
+                        for ev in sanitized
                     ],
                     column_names=[
-                        "query_text",
+                        "query_sha256",
                         "predicted_card_ids",
                         "selected_card_id",
                         "adapter_version",
@@ -361,11 +501,11 @@ class LanternStore:
                 )
             except Exception:
                 pass
-        return len(events)
+        return len(sanitized)
 
     def record_pipeline_run(self, run: dict[str, Any]) -> None:
-        self._pipeline_runs.insert(0, run)
-        self._pipeline_runs = self._pipeline_runs[:50]
+        with self._lock:
+            self._pipeline_runs.appendleft(run)
         client = self._ch_client()
         if client is not None:
             try:
@@ -400,7 +540,8 @@ class LanternStore:
                 pass
 
     def list_pipeline_runs(self, limit: int = 20) -> list[dict[str, Any]]:
-        return self._pipeline_runs[:limit]
+        with self._lock:
+            return list(self._pipeline_runs)[:limit]
 
 
 store = LanternStore()

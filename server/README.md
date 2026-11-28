@@ -1,49 +1,56 @@
 # Backend, ClickHouse, Tavily & Update Worker (`server/`) — Person 3
 
-FastAPI backend + continuous background update worker for **Lantern**. Designed to run locally via Docker Compose or deploy cleanly to **Google Cloud Run + Cloud Scheduler** with **zero API keys stored in the repository**.
+FastAPI backend + continuous background update worker for **Lantern**. Designed to run locally via Docker Compose or deploy over **HTTPS** on **Google Cloud Run + Cloud Scheduler** with **zero API keys stored in the repository**.
 
 ## Architecture
 
 1. **Sync & Mobile API (`server/app/main.py`)**
    - `GET /health` — Service & ClickHouse connectivity check.
-   - `GET /api/sync?cards_version=0&adapter_version=0` — Incremental card delta + latest LoRA adapter metadata.
-   - `GET /api/cards`, `GET /api/cards/{card_id}` — Active emergency cards.
-   - `GET /api/models/latest`, `GET /api/models/{version}/adapter` — Latest model metadata & binary GGUF LoRA download.
-   - `POST /api/devices/register` — Register mobile push token + cached versions so the backend can notify phones when updates are ready.
-   - `POST /api/telemetry` — Ingest anonymized offline triage events when devices reconnect.
+   - `GET /api/sync?cards_version=0&adapter_version=0` — Monotonic global-revision incremental card delta + tombstone deletions (`deleted_card_ids`) + latest LoRA release metadata, optionally signed with HMAC-SHA256 (`X-Lantern-Signature`).
+   - `GET /api/cards`, `GET /api/cards/{card_id}` — Active emergency cards (ClickHouse rows merged over seeded catalog; soft-deleted cards excluded).
+   - `GET /api/models/latest`, `GET /api/models/{version}/adapter` — Latest model metadata & binary GGUF LoRA download (with strict path containment).
+   - `POST /api/devices/register` *(requires `X-Client-Key`)* — Register mobile push token + cached versions (bounded storage).
+   - `POST /api/telemetry` *(requires `X-Client-Key`)* — Ingest strictly anonymized offline triage telemetry (stores SHA-256 query hash + predicted/selected card IDs + latency; never persists raw user health narratives).
 
 2. **Continuous Update Pipeline (`server/workers/`)**
    - `tavily_scanner.py` — Scans authoritative emergency sources & news via Tavily → ClickHouse `knowledge_ingest`.
-   - `card_updater.py` — Matches discoveries to cards (or drafts updates), validates against `contracts/card.schema.json`, and bumps card `version` in ClickHouse `cards`.
-   - `retrain_trigger.py` — Triggers Distil Labs retraining when cards change (requires `DISTIL_API_KEY` + `DISTIL_BASE_DATASET_ID` in env).
+   - `card_updater.py` — Matches discoveries to cards, validates against `contracts/card.schema.json`, and bumps the global monotonic `sync_revision` + card `version` in ClickHouse `cards`.
+   - `retrain_trigger.py` — Triggers Distil Labs retraining when cards change (`DISTIL_API_KEY` + `DISTIL_BASE_DATASET_ID` from env).
    - `notifier.py` — Sends Expo Push Notifications to outdated devices registered in ClickHouse `device_tokens`.
    - `pipeline.py` — Runs all 4 stages on a loop (`python -m workers.pipeline --loop`) or on demand via `POST /api/pipeline/run`.
 
-3. **Security (No Keys in Repo)**
-   - Admin endpoints (`POST /api/tavily/scan`, `POST /api/pipeline/run`, `GET /api/pipeline/runs`, `POST /api/models/publish`) require the `X-Admin-Key` header matching `ADMIN_API_KEY` from environment / Google Secret Manager.
-   - Mobile apps never hold Tavily, Distil Labs, or ClickHouse credentials.
+3. **Security (Deny-by-Default, Zero Keys in Repo)**
+   - Admin endpoints (`POST /api/tavily/scan`, `POST /api/pipeline/run`, `GET /api/pipeline/runs`, `POST /api/models/publish`) strictly require `X-Admin-Key` matching `ADMIN_API_KEY` (no unauthenticated bypass).
+   - Client write endpoints (`POST /api/devices/register`, `POST /api/telemetry`) require `X-Client-Key` matching `CLIENT_API_KEY`, enforce payload size/batch limits, and cap in-memory buffers.
+   - Production deployments **must terminate TLS (HTTPS)** (e.g. Google Cloud Run) and set `BUNDLE_SIGNING_SECRET` so mobile clients verify `X-Lantern-Signature` before accepting emergency card or adapter updates.
 
 ## Local Quickstart
 
 ```bash
-# Option A: Standalone (auto-falls back to data/seed-cards/*.json in memory)
+# 1. Generate strong local secrets in gitignored .env
+cp .env.example .env
+export ADMIN_API_KEY="$(openssl rand -hex 32)"
+export CLIENT_API_KEY="$(openssl rand -hex 32)"
+
+# 2. Standalone local API (loopback only; falls back to data/seed-cards/*.json)
 cd server
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-ADMIN_API_KEY=dev-secret uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 
 # Trigger a dry-run of the 4-stage pipeline
-curl -X POST http://localhost:8000/api/pipeline/run \
-  -H "X-Admin-Key: dev-secret" \
+curl -X POST http://127.0.0.1:8000/api/pipeline/run \
+  -H "X-Admin-Key: ${ADMIN_API_KEY}" \
   -H "Content-Type: application/json" \
   -d '{"dry_run": true}'
 
-# Option B: Full stack (ClickHouse + FastAPI server + scheduled worker)
+# Option B: Full local stack (ClickHouse + FastAPI server + scheduled worker)
+# Make sure CLICKHOUSE_PASSWORD, ADMIN_API_KEY, and CLIENT_API_KEY are set in .env first.
 docker compose -f infra/docker-compose.yml up --build
 ```
 
-## Google Cloud Deployment Notes (Ready When You Are)
+## Google Cloud Deployment Notes
 
-- `server/Dockerfile` honors `PORT` (defaults to `8080`, non-root user) for **Google Cloud Run**.
-- Store `CLICKHOUSE_*`, `TAVILY_API_KEY`, `DISTIL_API_KEY`, `EXPO_ACCESS_TOKEN`, and `ADMIN_API_KEY` in **Google Secret Manager** and mount them as Cloud Run env vars.
-- Use **Google Cloud Scheduler** to `POST https://<cloud-run-url>/api/pipeline/run` with header `X-Admin-Key` on a schedule (no separate always-on worker VM needed!).
+- `server/Dockerfile` honors `PORT` (defaults to `8080`, non-root user) for **Google Cloud Run**, which enforces HTTPS automatically.
+- Store `CLICKHOUSE_*`, `TAVILY_API_KEY`, `DISTIL_API_KEY`, `EXPO_ACCESS_TOKEN`, `ADMIN_API_KEY`, `CLIENT_API_KEY`, and `BUNDLE_SIGNING_SECRET` in **Google Secret Manager** and inject them as Cloud Run environment variables.
+- Use **Google Cloud Scheduler** over HTTPS to `POST https://<cloud-run-url>/api/pipeline/run` with header `X-Admin-Key` on a schedule.

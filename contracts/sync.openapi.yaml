@@ -172,6 +172,8 @@ paths:
   /api/devices/register:
     post:
       summary: Register a mobile device push token and current cached versions for update alerts
+      security:
+        - ClientApiKey: []
       requestBody:
         required: true
         content:
@@ -191,7 +193,9 @@ paths:
 
   /api/telemetry:
     post:
-      summary: Upload anonymized offline triage logs when device reconnects
+      summary: Upload strictly anonymized offline triage logs (SHA-256 query hash only)
+      security:
+        - ClientApiKey: []
       requestBody:
         required: true
         content:
@@ -202,13 +206,15 @@ paths:
               properties:
                 events:
                   type: array
+                  maxItems: 100
                   items:
                     type: object
-                    required: [query_text, predicted_card_ids, selected_card_id, adapter_version, created_at]
+                    required: [query_sha256, predicted_card_ids, selected_card_id, adapter_version, created_at]
                     properties:
-                      query_text: { type: string }
+                      query_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
                       predicted_card_ids:
                         type: array
+                        maxItems: 5
                         items: { type: string }
                       selected_card_id: { type: string }
                       adapter_version: { type: integer }
@@ -224,6 +230,10 @@ components:
       type: apiKey
       in: header
       name: X-Admin-Key
+    ClientApiKey:
+      type: apiKey
+      in: header
+      name: X-Client-Key
   schemas:
     ModelRelease:
       type: object
