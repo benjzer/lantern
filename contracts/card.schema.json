@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://offline-emergency-assistant.local/schemas/card.schema.json",
+  "$id": "https://lantern.local/schemas/card.schema.json",
   "title": "EmergencyPlanCard",
   "description": "An offline first-response emergency plan card containing situation metadata and an interactive decision tree.",
   "type": "object",

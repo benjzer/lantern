@@ -1,6 +1,6 @@
-# Offline Emergency Assistant
+# Lantern — Offline Emergency Assistant
 
-An offline-first mobile emergency assistant that maps panicked, free-form text from a user to structured **first-response emergency plan cards** with interactive **decision trees** — powered by an on-device fine-tuned small language model (`SmolLM2-135M-Instruct` + hot-swappable LoRA adapters).
+**Lantern** is an offline-first mobile emergency assistant that maps panicked, free-form text from a user to structured **first-response emergency plan cards** with interactive **decision trees** — powered by an on-device fine-tuned small language model (`SmolLM2-135M-Instruct` + hot-swappable LoRA adapters).
 
 When online, the phone downloads the quantized base model **once** (~95 MB) and periodically syncs only **updated emergency cards** and **tiny fine-tuned LoRA adapters** (~2–6 MB) from the backend. When offline (or in Airplane Mode), everything runs 100% locally on the phone.
 
@@ -28,7 +28,7 @@ flowchart LR
 This repository is structured as a **single contract-first monorepo** designed for **4 teammates working in parallel during a 48-hour hackathon** with minimal merge conflicts.
 
 ```text
-offline-emergency-assistant/
+lantern/
 ├── contracts/                  # Frozen shared schemas, canonical taxonomy & OpenAPI spec
 │   ├── card.schema.json        # JSON Schema (Draft 2020-12) for cards & decision trees
 │   ├── taxonomy.json           # Canonical list of 48 English first-response card_ids

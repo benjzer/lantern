@@ -1,4 +1,4 @@
--- ClickHouse schema for Offline Emergency Assistant
+-- ClickHouse schema for Lantern (Offline Emergency Assistant)
 -- Works with both ClickHouse Cloud and local Docker (infra/docker-compose.yml).
 
 CREATE DATABASE IF NOT EXISTS emergency_assistant;

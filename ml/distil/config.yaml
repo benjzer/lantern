@@ -1,4 +1,4 @@
-# Starter Distil Labs configuration for Offline Emergency Assistant
+# Starter Distil Labs configuration for Lantern (Offline Emergency Assistant)
 # Student outputs strict JSON: {"card_ids": ["<canonical-card-id>", ...]}
 
 base:

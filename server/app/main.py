@@ -1,4 +1,4 @@
-"""FastAPI backend for Offline Emergency Assistant.
+"""FastAPI backend for Lantern (Offline Emergency Assistant).
 
 Serves incremental card & LoRA adapter sync payloads to mobile devices,
 backed by ClickHouse with an automatic local seed-card fallback for Day-1 dev.
@@ -23,7 +23,7 @@ SEED_CARDS_DIR = ROOT_DIR / "data" / "seed-cards"
 ADAPTERS_DIR = Path(os.getenv("ADAPTERS_DIR", str(ROOT_DIR / "ml" / "artifacts")))
 
 app = FastAPI(
-    title="Offline Emergency Assistant API",
+    title="Lantern API",
     version="0.1.0",
 )
 

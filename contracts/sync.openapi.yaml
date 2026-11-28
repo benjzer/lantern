@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Offline Emergency Assistant Sync & Admin API
+  title: Lantern — Offline Emergency Assistant Sync & Admin API
   version: 0.1.0
   description: >
     Contract between the offline mobile client, the FastAPI backend, ClickHouse,
