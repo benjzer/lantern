@@ -1,0 +1,42 @@
+name: CI & Contract Validation
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Contracts, Seed Cards & Server Syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install validator dependencies
+        run: pip install jsonschema pyyaml
+
+      - name: Validate JSON/YAML contracts
+        run: |
+          python3 -c "import json; json.load(open('contracts/card.schema.json')); json.load(open('contracts/taxonomy.json')); json.load(open('ml/distil/job_description.json'))"
+          python3 -c "import yaml; yaml.safe_load(open('contracts/sync.openapi.yaml')); yaml.safe_load(open('ml/distil/config.yaml'))"
+
+      - name: Validate emergency seed cards & decision-tree integrity
+        run: python3 data/scripts/validate_cards.py
+
+      - name: Check Python syntax for server
+        run: python3 -m compileall -q server/
+
+  # Aikido Security CI Gate (Person 4):
+  # 1. Connect this GitHub repository in the Aikido Security dashboard for continuous
+  #    SAST, SCA, secrets, IaC/Dockerfile, and container scanning on every PR.
+  # 2. Optionally add the official Aikido PR / release gating check here using
+  #    the AIKIDO_API_KEY repository secret.

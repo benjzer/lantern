@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://offline-emergency-assistant.local/schemas/card.schema.json",
+  "title": "EmergencyPlanCard",
+  "description": "An offline first-response emergency plan card containing situation metadata and an interactive decision tree.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "card_id",
+    "version",
+    "title",
+    "category",
+    "severity",
+    "summary",
+    "call_emergency_immediately",
+    "keywords",
+    "decision_tree",
+    "sources",
+    "updated_at"
+  ],
+  "properties": {
+    "card_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Canonical kebab-case identifier matching contracts/taxonomy.json."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonically increasing card version used for incremental offline sync."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 100
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "cardiac_respiratory",
+        "trauma_bleeding",
+        "medical_acute",
+        "environmental_exposure",
+        "toxicology_bites",
+        "fire_hazmat_electrical",
+        "natural_disaster",
+        "water_rescue",
+        "safety_crisis"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["critical", "high", "moderate"]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 280,
+      "description": "Short 1-2 sentence description of when to use this card."
+    },
+    "call_emergency_immediately": {
+      "type": "boolean",
+      "description": "If true, mobile UI displays a persistent red Call 911/112 banner."
+    },
+    "keywords": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "string",
+        "minLength": 2
+      },
+      "description": "Offline keyword/FTS5 fallback terms for hybrid retrieval."
+    },
+    "do_not": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 4
+      },
+      "description": "Critical safety warnings (things responders must NOT do)."
+    },
+    "decision_tree": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root_node_id", "nodes"],
+      "properties": {
+        "root_node_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "nodes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/decisionNode"
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "url"],
+        "properties": {
+          "name": { "type": "string", "minLength": 2 },
+          "url": { "type": "string", "format": "uri" },
+          "retrieved_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "decisionNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "headline", "instruction"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["question", "action", "terminal"]
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100,
+          "description": "Large high-contrast header shown at top of the phone screen."
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600,
+          "description": "Clear, calm, plain-English step or check."
+        },
+        "warning": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional highlighted hazard or caution box."
+        },
+        "timer_seconds": {
+          "type": "integer",
+          "minimum": 5,
+          "description": "Optional on-screen countdown/metronome hint (e.g. 120s for 2-minute CPR cycle)."
+        },
+        "call_emergency_prompt": {
+          "type": "boolean",
+          "default": false
+        },
+        "options": {
+          "type": "array",
+          "description": "Next transitions. Empty or omitted only for terminal nodes.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "next_node_id"],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "next_node_id": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "style": {
+                "type": "string",
+                "enum": ["primary", "danger", "secondary"],
+                "default": "primary"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

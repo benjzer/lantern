@@ -1,0 +1,204 @@
+openapi: 3.1.0
+info:
+  title: Offline Emergency Assistant Sync & Admin API
+  version: 0.1.0
+  description: >
+    Contract between the offline mobile client, the FastAPI backend, ClickHouse,
+    Tavily continuous scanner, and Distil Labs model release pipeline.
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  clickhouse: { type: string, example: connected }
+
+  /api/sync:
+    get:
+      summary: Incremental sync for cards and fine-tuned LoRA adapter metadata
+      description: >
+        Phone sends its currently cached cards_version and adapter_version.
+        Server returns only cards newer than cards_version plus the latest
+        LoRA adapter release if newer than adapter_version.
+      parameters:
+        - name: cards_version
+          in: query
+          required: false
+          schema: { type: integer, default: 0, minimum: 0 }
+        - name: adapter_version
+          in: query
+          required: false
+          schema: { type: integer, default: 0, minimum: 0 }
+      responses:
+        "200":
+          description: Delta sync payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncResponse"
+
+  /api/cards:
+    get:
+      summary: List latest versions of all emergency cards
+      responses:
+        "200":
+          description: Full catalog of active emergency cards
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  latest_version: { type: integer }
+                  cards:
+                    type: array
+                    items: { type: object }
+
+  /api/cards/{card_id}:
+    get:
+      summary: Fetch a single card by canonical card_id
+      parameters:
+        - name: card_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Card JSON matching contracts/card.schema.json
+        "404":
+          description: Card not found
+
+  /api/models/latest:
+    get:
+      summary: Get metadata for the active base model and latest LoRA adapter
+      responses:
+        "200":
+          description: Active model release metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelRelease"
+
+  /api/models/{version}/adapter:
+    get:
+      summary: Download the converted GGUF LoRA adapter binary for a release version
+      parameters:
+        - name: version
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Binary GGUF LoRA adapter file
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Adapter version not found
+
+  /api/tavily/scan:
+    post:
+      summary: Trigger a Tavily scan for new or updated first-response guidance
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                topic:
+                  type: string
+                  example: "updated AHA CPR guidelines 2026"
+      responses:
+        "200":
+          description: Scan summary with discovered items stored in ClickHouse
+
+  /api/telemetry:
+    post:
+      summary: Upload anonymized offline triage logs when device reconnects
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [events]
+              properties:
+                events:
+                  type: array
+                  items:
+                    type: object
+                    required: [query_text, predicted_card_ids, selected_card_id, adapter_version, created_at]
+                    properties:
+                      query_text: { type: string }
+                      predicted_card_ids:
+                        type: array
+                        items: { type: string }
+                      selected_card_id: { type: string }
+                      adapter_version: { type: integer }
+                      latency_ms: { type: integer }
+                      created_at: { type: string, format: date-time }
+      responses:
+        "202":
+          description: Accepted into ClickHouse triage_telemetry
+
+components:
+  schemas:
+    ModelRelease:
+      type: object
+      required:
+        - adapter_version
+        - base_model_id
+        - base_model_gguf_url
+        - base_model_sha256
+        - adapter_download_url
+        - adapter_sha256
+        - adapter_size_bytes
+        - system_prompt
+        - cards_version_trained_on
+        - created_at
+      properties:
+        adapter_version: { type: integer }
+        distil_slm_id: { type: string }
+        base_model_id: { type: string, example: "HuggingFaceTB/SmolLM2-135M-Instruct" }
+        base_model_gguf_url: { type: string, format: uri }
+        base_model_sha256: { type: string }
+        adapter_download_url: { type: string }
+        adapter_sha256: { type: string }
+        adapter_size_bytes: { type: integer }
+        lora_rank: { type: integer, example: 16 }
+        eval_score: { type: number }
+        system_prompt: { type: string }
+        cards_version_trained_on: { type: integer }
+        created_at: { type: string, format: date-time }
+
+    SyncResponse:
+      type: object
+      required:
+        - server_time
+        - latest_cards_version
+        - updated_cards
+        - deleted_card_ids
+        - adapter_update_available
+      properties:
+        server_time: { type: string, format: date-time }
+        latest_cards_version: { type: integer }
+        updated_cards:
+          type: array
+          items: { type: object }
+        deleted_card_ids:
+          type: array
+          items: { type: string }
+        adapter_update_available: { type: boolean }
+        latest_model:
+          oneOf:
+            - $ref: "#/components/schemas/ModelRelease"
+            - type: "null"

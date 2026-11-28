@@ -1,0 +1,34 @@
+# Secrets & environment
+.env
+.env.local
+.env.*.local
+
+# Large model weights, tarballs & adapters (never commit binary weights to git)
+*.gguf
+*.tar
+*.tar.gz
+*.safetensors
+*.bin
+*.pt
+*.pth
+ml/artifacts/
+model-adapter/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node / React Native / Expo
+node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/ios/build/
+mobile/android/build/
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,29 @@
+# Starter Distil Labs configuration for Offline Emergency Assistant
+# Student outputs strict JSON: {"card_ids": ["<canonical-card-id>", ...]}
+
+base:
+  task: question-answering
+  student_model_name: SmolLM2-135M-Instruct
+  teacher_model_name: zai.glm-5.3-low-thinking
+  random_seed: 42
+  llm_num_parallel_requests: 8
+
+tuning:
+  # Compact rank keeps the synced GGUF LoRA adapter small (~2-6 MB) for mobile sync.
+  # Valid vLLM/Distil ranks: 8, 16, 32, 64, 128, 256, 320, 512.
+  lora_r: 16
+  lora_alpha_multiplier: 1
+  num_train_epochs: 4
+  learning_rate: 5e-5
+  max_completion_length: 256
+
+evaluation:
+  # Keep the judge fixed across all iterations so scores remain comparable.
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+
+synthgen:
+  output_is_json: true
+  teacher_temperature: 0.7
+  train_generation_target: 1500
+  test_generation_target: 150
+  use_traces_as_context: false

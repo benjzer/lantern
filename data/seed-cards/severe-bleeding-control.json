@@ -1,0 +1,84 @@
+{
+  "card_id": "severe-bleeding-control",
+  "version": 1,
+  "title": "Severe Bleeding & Tourniquet Control",
+  "category": "trauma_bleeding",
+  "severity": "critical",
+  "summary": "Stop life-threatening bleeding using firm direct pressure, wound packing, or a limb tourniquet.",
+  "call_emergency_immediately": true,
+  "keywords": [
+    "bleeding",
+    "blood",
+    "hemorrhage",
+    "cut",
+    "gushing",
+    "arterial",
+    "tourniquet",
+    "wound",
+    "laceration",
+    "stab"
+  ],
+  "do_not": [
+    "Do not remove an impaled object — pack around it instead.",
+    "Do not loosen a properly placed tourniquet once applied.",
+    "Do not use thin string or wire as a tourniquet."
+  ],
+  "decision_tree": {
+    "root_node_id": "locate_bleeding",
+    "nodes": {
+      "locate_bleeding": {
+        "id": "locate_bleeding",
+        "type": "question",
+        "headline": "Expose Wound & Check Severity",
+        "instruction": "Call 911 / 112 immediately. Expose the injury to see where blood is coming from. Is blood spurting, pooling rapidly, soaking clothes, or coming from an amputated limb?",
+        "call_emergency_prompt": true,
+        "options": [
+          { "label": "Life-threatening bleeding on ARM or LEG", "next_node_id": "limb_bleeding", "style": "danger" },
+          { "label": "Heavy bleeding on TORSO, NECK, or GROIN", "next_node_id": "pack_and_press", "style": "danger" },
+          { "label": "Moderate steady bleeding", "next_node_id": "direct_pressure", "style": "primary" }
+        ]
+      },
+      "limb_bleeding": {
+        "id": "limb_bleeding",
+        "type": "question",
+        "headline": "Do You Have a Commercial Tourniquet?",
+        "instruction": "For severe arm or leg bleeding that threatens life, a commercial tourniquet (e.g., CAT, SOF-T) is fastest.",
+        "options": [
+          { "label": "Yes — apply tourniquet now", "next_node_id": "apply_tourniquet", "style": "danger" },
+          { "label": "No — apply firm direct pressure / packing", "next_node_id": "pack_and_press", "style": "primary" }
+        ]
+      },
+      "apply_tourniquet": {
+        "id": "apply_tourniquet",
+        "type": "terminal",
+        "headline": "Apply Tourniquet High & Tight",
+        "instruction": "Place tourniquet 5–8 cm (2–3 inches) above the wound (never over a joint). Pull strap tight and twist windlass until bright red bleeding STOPS completely. Lock windlass and write the exact application time on the strap or victim's forehead. Keep victim warm and monitor for shock.",
+        "warning": "It will hurt — do NOT loosen it once bleeding stops. Only EMS/hospital staff should remove it.",
+        "options": []
+      },
+      "pack_and_press": {
+        "id": "pack_and_press",
+        "type": "terminal",
+        "headline": "Pack Wound & Hold Constant Pressure",
+        "instruction": "Stuff clean gauze, hemostatic dressing, or clean cloth deeply into the wound cavity (do NOT pack open chest or abdomen wounds — apply flat pressure only). Press down with both hands using full body weight without lifting to peek. Maintain continuous pressure until EMS takes over.",
+        "warning": "If blood soaks through, stack more cloth on top — never remove the first layer.",
+        "options": []
+      },
+      "direct_pressure": {
+        "id": "direct_pressure",
+        "type": "terminal",
+        "headline": "Apply Firm Direct Pressure",
+        "instruction": "Press a clean dressing firmly onto the wound for at least 10 minutes without lifting. Once bleeding slows, wrap snugly with a bandage. Watch for pale clammy skin, dizziness, or confusion (signs of shock) and seek urgent medical care.",
+        "options": []
+      }
+    }
+  },
+  "sources": [
+    {
+      "name": "Stop the Bleed — American College of Surgeons",
+      "url": "https://www.stopthebleed.org/training/",
+      "retrieved_at": "2026-11-28T00:00:00Z"
+    }
+  ],
+  "updated_at": "2026-11-28T00:00:00Z"
+}

@@ -1,0 +1,62 @@
+{
+  "taxonomy_version": 1,
+  "language": "en",
+  "description": "Canonical first-response emergency card catalog used for Distil Labs routing and card authoring.",
+  "cards": [
+    { "card_id": "cpr-adult-unresponsive", "title": "Unresponsive Adult / Cardiac Arrest (CPR & AED)", "category": "cardiac_respiratory", "severity": "critical", "summary": "Adult collapsed, unresponsive, not breathing or only gasping." },
+    { "card_id": "cpr-child-infant", "title": "Unresponsive Child or Infant (Pediatric CPR)", "category": "cardiac_respiratory", "severity": "critical", "summary": "Baby or child unresponsive and not breathing normally." },
+    { "card_id": "choking-adult-child", "title": "Choking Adult or Child", "category": "cardiac_respiratory", "severity": "critical", "summary": "Conscious adult or child unable to breathe, cough, or speak due to airway obstruction." },
+    { "card_id": "choking-infant", "title": "Choking Infant (Under 1 Year)", "category": "cardiac_respiratory", "severity": "critical", "summary": "Infant with blocked airway, weak cry, or turning blue." },
+    { "card_id": "heart-attack-chest-pain", "title": "Suspected Heart Attack / Chest Pain", "category": "cardiac_respiratory", "severity": "critical", "summary": "Chest pressure, pain radiating to arm/jaw/back, sweating, nausea, shortness of breath." },
+    { "card_id": "asthma-severe-breathing", "title": "Severe Asthma Attack / Respiratory Distress", "category": "cardiac_respiratory", "severity": "high", "summary": "Wheezing, struggling to speak full sentences, rescue inhaler needed." },
+    { "card_id": "recovery-position-unconscious", "title": "Unconscious but Breathing (Recovery Position)", "category": "cardiac_respiratory", "severity": "high", "summary": "Person is unresponsive yet breathing normally with no suspected spinal injury." },
+
+    { "card_id": "severe-bleeding-control", "title": "Severe Bleeding & Tourniquet Control", "category": "trauma_bleeding", "severity": "critical", "summary": "Life-threatening arterial or heavy bleeding requiring direct pressure, wound packing, or tourniquet." },
+    { "card_id": "penetrating-chest-wound", "title": "Penetrating Chest Wound / Impaled Object", "category": "trauma_bleeding", "severity": "critical", "summary": "Stab, gunshot, or impaled object in chest or torso; do not remove impaled object." },
+    { "card_id": "amputation-first-aid", "title": "Traumatic Amputation", "category": "trauma_bleeding", "severity": "critical", "summary": "Severed finger, hand, or limb; control bleeding and preserve severed part." },
+    { "card_id": "head-injury-concussion", "title": "Head Injury & Suspected Concussion", "category": "trauma_bleeding", "severity": "high", "summary": "Blow to head, confusion, vomiting, unequal pupils, or brief loss of consciousness." },
+    { "card_id": "spinal-neck-injury", "title": "Suspected Spinal or Neck Injury", "category": "trauma_bleeding", "severity": "critical", "summary": "High-impact fall, crash, diving injury, neck/back pain, or numbness/weakness in limbs." },
+    { "card_id": "fracture-dislocation", "title": "Suspected Fracture or Dislocation", "category": "trauma_bleeding", "severity": "moderate", "summary": "Broken bone, visible deformity, inability to bear weight, swelling, or open fracture." },
+    { "card_id": "burns-thermal", "title": "Thermal Burns & Scalds", "category": "trauma_bleeding", "severity": "high", "summary": "Flame, hot liquid, steam, or contact burns; cooling, airway checks, and dressing." },
+    { "card_id": "eye-injury-chemical-foreign", "title": "Eye Injury or Chemical Splash", "category": "trauma_bleeding", "severity": "high", "summary": "Chemical in eye, penetrating eye trauma, or embedded debris." },
+    { "card_id": "nosebleed-severe", "title": "Severe or Persistent Nosebleed", "category": "trauma_bleeding", "severity": "moderate", "summary": "Heavy epistaxis lasting over 15 minutes or following facial trauma." },
+    { "card_id": "shock-circulatory", "title": "Circulatory Shock", "category": "trauma_bleeding", "severity": "critical", "summary": "Pale clammy skin, rapid weak pulse, dizziness, confusion after trauma or fluid loss." },
+
+    { "card_id": "anaphylaxis-allergic-reaction", "title": "Anaphylaxis / Severe Allergic Reaction", "category": "medical_acute", "severity": "critical", "summary": "Swelling of tongue/throat, hives, wheezing, dizziness after food, sting, or medication; epinephrine." },
+    { "card_id": "stroke-fast-assessment", "title": "Suspected Stroke (FAST)", "category": "medical_acute", "severity": "critical", "summary": "Face drooping, arm weakness, slurred speech, sudden confusion or vision loss." },
+    { "card_id": "seizure-first-aid", "title": "Seizure / Convulsions", "category": "medical_acute", "severity": "high", "summary": "Person shaking uncontrollably or staring blankly; protect head, time seizure, do not restrain." },
+    { "card_id": "diabetic-hypoglycemia", "title": "Diabetic Emergency (Low Blood Sugar)", "category": "medical_acute", "severity": "high", "summary": "Known diabetic who is shaky, confused, sweating, drowsy, or fainting." },
+    { "card_id": "fainting-syncope", "title": "Fainting / Sudden Collapse (Conscious Recovery)", "category": "medical_acute", "severity": "moderate", "summary": "Brief loss of consciousness with quick recovery; check for injury and red flags." },
+    { "card_id": "emergency-childbirth", "title": "Imminent Emergency Childbirth", "category": "medical_acute", "severity": "critical", "summary": "Labor progressing rapidly outside hospital with crowning or urge to push." },
+    { "card_id": "severe-dehydration-vomiting", "title": "Severe Dehydration / Persistent Vomiting", "category": "medical_acute", "severity": "moderate", "summary": "Unable to keep fluids down, extreme thirst, confusion, sunken eyes, or dark/no urine." },
+
+    { "card_id": "heatstroke-hyperthermia", "title": "Heatstroke & Severe Heat Exhaustion", "category": "environmental_exposure", "severity": "critical", "summary": "Overheating with confusion, hot skin, collapse, or heavy sweating and nausea." },
+    { "card_id": "hypothermia-cold-exposure", "title": "Hypothermia & Cold Exposure", "category": "environmental_exposure", "severity": "critical", "summary": "Shivering, slurred speech, clumsiness, or drowsiness after cold air or cold water exposure." },
+    { "card_id": "frostbite-cold-injury", "title": "Frostbite", "category": "environmental_exposure", "severity": "moderate", "summary": "Numb, waxy, white or grayish fingers, toes, ears, or nose from freezing temperatures." },
+    { "card_id": "lightning-strike-injury", "title": "Lightning Strike", "category": "environmental_exposure", "severity": "critical", "summary": "Person struck by lightning; safe to touch, check breathing/CPR immediately." },
+    { "card_id": "altitude-sickness-severe", "title": "Severe Altitude Sickness (HAPE / HACE)", "category": "environmental_exposure", "severity": "high", "summary": "At high elevation with confusion, loss of balance, or coughing pink frothy sputum." },
+
+    { "card_id": "opioid-overdose-naloxone", "title": "Suspected Opioid Overdose (Naloxone / Narcan)", "category": "toxicology_bites", "severity": "critical", "summary": "Unresponsive, slow or stopped breathing, pinpoint pupils, blue lips; give naloxone and rescue breaths." },
+    { "card_id": "poisoning-ingestion", "title": "Swallowed Poison or Medication Overdose", "category": "toxicology_bites", "severity": "high", "summary": "Ingested household chemical, toxin, or wrong/excess medication; do not induce vomiting." },
+    { "card_id": "carbon-monoxide-poisoning", "title": "Carbon Monoxide / Toxic Gas Exposure", "category": "toxicology_bites", "severity": "critical", "summary": "Headache, nausea, dizziness, CO alarm sounding, or multiple people ill indoors." },
+    { "card_id": "chemical-skin-burn", "title": "Chemical Burn or Skin Contamination", "category": "toxicology_bites", "severity": "high", "summary": "Acid, alkali, or hazardous liquid/powder on skin or clothing; brush dry powder and flush." },
+    { "card_id": "snakebite-venomous", "title": "Suspected Venomous Snakebite", "category": "toxicology_bites", "severity": "high", "summary": "Fang marks, swelling, pain after snakebite; immobilize limb, do not cut or suck." },
+    { "card_id": "animal-bite-rabies-risk", "title": "Animal or Human Bite", "category": "toxicology_bites", "severity": "moderate", "summary": "Dog, cat, bat, or wild animal bite; control bleeding, irrigate wound, evaluate tetanus/rabies." },
+    { "card_id": "marine-sting-jellyfish", "title": "Jellyfish or Marine Envenomation", "category": "toxicology_bites", "severity": "moderate", "summary": "Stinging pain in ocean water from jellyfish, stingray, or venomous fish." },
+
+    { "card_id": "building-fire-evacuation", "title": "Building Fire & Smoke Inhalation", "category": "fire_hazmat_electrical", "severity": "critical", "summary": "Active indoor fire, heavy smoke, trapped in room, or soot around mouth/nose." },
+    { "card_id": "electrical-shock-electrocution", "title": "Electrical Shock / Downed Power Line", "category": "fire_hazmat_electrical", "severity": "critical", "summary": "Contact with live wire, appliance, or downed utility line; isolate power before touching." },
+    { "card_id": "gas-leak-explosion-risk", "title": "Natural Gas / Propane Leak", "category": "fire_hazmat_electrical", "severity": "high", "summary": "Rotten-egg smell or hissing pipe; no switches/flames, evacuate upwind immediately." },
+    { "card_id": "hazmat-spill-shelter-in-place", "title": "Hazardous Materials Release / Shelter-in-Place", "category": "fire_hazmat_electrical", "severity": "high", "summary": "Chemical cloud, tanker spill, or toxic plume outdoors; seal room or evacuate upwind." },
+
+    { "card_id": "earthquake-drop-cover-hold", "title": "Earthquake (During & Immediate Aftermath)", "category": "natural_disaster", "severity": "critical", "summary": "Ground shaking, falling debris, trapped under rubble, and aftershock safety." },
+    { "card_id": "wildfire-evacuation-smoke", "title": "Wildfire Approach & Trapped-in-Vehicle Shelter", "category": "natural_disaster", "severity": "critical", "summary": "Rapidly advancing wildfire, embers, evacuation route blocked, or heavy wildfire smoke." },
+    { "card_id": "flash-flood-rising-water", "title": "Flash Flood & Swift Water Safety", "category": "natural_disaster", "severity": "critical", "summary": "Rapidly rising floodwater, vehicle in water, or trapped on high ground." },
+    { "card_id": "tornado-severe-wind", "title": "Tornado or Extreme Wind Shelter", "category": "natural_disaster", "severity": "critical", "summary": "Tornado warning, funnel cloud, or severe structural wind threat." },
+
+    { "card_id": "drowning-water-rescue", "title": "Drowning & Near-Drowning", "category": "water_rescue", "severity": "critical", "summary": "Submerged person pulled from water; safe reach/throw rescue and immediate rescue breaths/CPR." },
+    { "card_id": "vehicle-crash-scene-safety", "title": "Road Traffic Collision / Scene Triage", "category": "safety_crisis", "severity": "high", "summary": "Car, bike, or pedestrian crash; secure scene, fire check, stabilize victims." },
+    { "card_id": "active-threat-run-hide-fight", "title": "Active Violent Threat (Run, Hide, Fight)", "category": "safety_crisis", "severity": "critical", "summary": "Active shooter or violent attacker nearby; immediate survival decisions and post-threat bleeding care." },
+    { "card_id": "acute-panic-mental-crisis", "title": "Acute Panic Attack or Suicide Crisis", "category": "safety_crisis", "severity": "high", "summary": "Severe panic symptoms or person expressing immediate self-harm intent; de-escalation and safety." }
+  ]
+}
