@@ -1,8 +1,9 @@
-fastapi==0.115.6
-uvicorn[standard]==0.34.0
-pydantic==2.10.4
-clickhouse-connect==0.8.14
-tavily-python==0.5.0
-httpx==0.28.1
-jsonschema==4.23.0
-python-dotenv==1.0.1
+fastapi==0.165.0
+starlette==1.10.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+clickhouse-connect==1.13.0
+tavily-python==0.8.5
+httpx==0.29.0
+jsonschema==4.26.0
+python-dotenv==1.2.4

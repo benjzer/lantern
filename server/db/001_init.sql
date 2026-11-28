@@ -67,3 +67,32 @@ CREATE TABLE IF NOT EXISTS emergency_assistant.triage_telemetry (
 )
 ENGINE = MergeTree()
 ORDER BY (created_at, adapter_version);
+
+-- 5. Mobile device push notification tokens (for notifying apps of new card/model versions)
+CREATE TABLE IF NOT EXISTS emergency_assistant.device_tokens (
+    device_id String,
+    push_token String,
+    platform LowCardinality(String), -- ios | android | web
+    cards_version UInt32 DEFAULT 0,
+    adapter_version UInt32 DEFAULT 0,
+    is_active UInt8 DEFAULT 1,
+    updated_at DateTime64(3, 'UTC') DEFAULT now64(3)
+)
+ENGINE = ReplacingMergeTree(updated_at)
+ORDER BY (device_id);
+
+-- 6. Audit log of scheduled / triggered background update pipeline runs
+CREATE TABLE IF NOT EXISTS emergency_assistant.pipeline_runs (
+    run_id UUID DEFAULT generateUUIDv4(),
+    trigger LowCardinality(String), -- schedule | api | cli
+    status LowCardinality(String),  -- ok | partial | failed
+    tavily_results UInt32 DEFAULT 0,
+    cards_updated UInt32 DEFAULT 0,
+    retrain_triggered UInt8 DEFAULT 0,
+    devices_notified UInt32 DEFAULT 0,
+    summary_json String,
+    started_at DateTime64(3, 'UTC'),
+    finished_at DateTime64(3, 'UTC')
+)
+ENGINE = MergeTree()
+ORDER BY (started_at);

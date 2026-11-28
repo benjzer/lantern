@@ -1,4 +1,4 @@
-"""Tavily continuous scanner for first-response guidelines & emergency updates."""
+"""Stage 1: Tavily continuous scanner for first-response guidelines & emergency updates."""
 
 from __future__ import annotations
 
@@ -16,16 +16,28 @@ TRUSTED_DOMAINS = [
     "stopthebleed.org",
 ]
 
+DEFAULT_TOPICS = [
+    "updated AHA CPR and first aid guidelines",
+    "Red Cross emergency first response guidance update",
+    "CDC emergency hazard public health alert",
+]
 
-def run_emergency_scan(topic: str, max_results: int = 5) -> dict[str, Any]:
-    """Search authoritative first-response sources via Tavily."""
-    api_key = os.getenv("TAVILY_API_KEY")
+
+def run_emergency_scan(
+    topic: str,
+    max_results: int = 5,
+    store: Any = None,
+) -> dict[str, Any]:
+    """Search authoritative first-response sources via Tavily (key read from env only)."""
+    api_key = os.getenv("TAVILY_API_KEY", "").strip()
+    now_iso = datetime.now(timezone.utc).isoformat()
     if not api_key:
         return {
             "status": "skipped",
-            "reason": "TAVILY_API_KEY is not set",
+            "reason": "TAVILY_API_KEY is not set in environment",
             "topic": topic,
-            "discovered_at": datetime.now(timezone.utc).isoformat(),
+            "discovered_at": now_iso,
+            "count": 0,
             "results": [],
         }
 
@@ -49,11 +61,13 @@ def run_emergency_scan(topic: str, max_results: int = 5) -> dict[str, Any]:
         for r in response.get("results", [])
     ]
 
-    # Person 3: persist items into ClickHouse `knowledge_ingest` and draft card updates.
+    if store is not None and items:
+        store.record_knowledge_items(query=topic, items=items)
+
     return {
         "status": "ok",
         "topic": topic,
-        "discovered_at": datetime.now(timezone.utc).isoformat(),
+        "discovered_at": now_iso,
         "count": len(items),
         "results": items,
     }

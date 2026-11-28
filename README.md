@@ -40,11 +40,11 @@ lantern/
 ├── ml/                         # Distil Labs training pipeline + LoRA-to-GGUF export
 │   ├── distil/                 # config.yaml & job_description.json
 │   └── scripts/export_lora_gguf.sh
-├── server/                     # FastAPI backend, ClickHouse DDL & Tavily scanner
-│   ├── app/main.py             # Sync, cards, model releases, Tavily & telemetry API
-│   ├── db/001_init.sql         # ClickHouse schema (ReplacingMergeTree + MergeTree)
-│   ├── workers/tavily_scanner.py
-│   └── Dockerfile              # Hardened non-root container (Aikido-friendly)
+├── server/                     # FastAPI backend, ClickHouse DDL & continuous update worker
+│   ├── app/                    # main.py (API), auth.py (X-Admin-Key), store.py (ClickHouse + fallback)
+│   ├── db/001_init.sql         # ClickHouse schema (cards, releases, ingest, telemetry, devices, runs)
+│   ├── workers/                # 4-stage pipeline: tavily_scanner -> card_updater -> retrain_trigger -> notifier
+│   └── Dockerfile              # Hardened non-root container (Aikido-friendly & Cloud Run ready)
 ├── mobile/                     # React Native (Expo Dev Build) + llama.rn + SQLite
 │   └── src/types/contracts.ts  # TS types mirroring contracts/
 ├── infra/                      # Local Docker Compose (ClickHouse + Server)

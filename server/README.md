@@ -1,33 +1,49 @@
-# Backend, ClickHouse & Tavily (`server/`) — Person 3
+# Backend, ClickHouse, Tavily & Update Worker (`server/`) — Person 3
 
-FastAPI backend serving incremental offline sync payloads, managing ClickHouse storage, and running the **Tavily** continuous emergency knowledge scanner.
+FastAPI backend + continuous background update worker for **Lantern**. Designed to run locally via Docker Compose or deploy cleanly to **Google Cloud Run + Cloud Scheduler** with **zero API keys stored in the repository**.
+
+## Architecture
+
+1. **Sync & Mobile API (`server/app/main.py`)**
+   - `GET /health` — Service & ClickHouse connectivity check.
+   - `GET /api/sync?cards_version=0&adapter_version=0` — Incremental card delta + latest LoRA adapter metadata.
+   - `GET /api/cards`, `GET /api/cards/{card_id}` — Active emergency cards.
+   - `GET /api/models/latest`, `GET /api/models/{version}/adapter` — Latest model metadata & binary GGUF LoRA download.
+   - `POST /api/devices/register` — Register mobile push token + cached versions so the backend can notify phones when updates are ready.
+   - `POST /api/telemetry` — Ingest anonymized offline triage events when devices reconnect.
+
+2. **Continuous Update Pipeline (`server/workers/`)**
+   - `tavily_scanner.py` — Scans authoritative emergency sources & news via Tavily → ClickHouse `knowledge_ingest`.
+   - `card_updater.py` — Matches discoveries to cards (or drafts updates), validates against `contracts/card.schema.json`, and bumps card `version` in ClickHouse `cards`.
+   - `retrain_trigger.py` — Triggers Distil Labs retraining when cards change (requires `DISTIL_API_KEY` + `DISTIL_BASE_DATASET_ID` in env).
+   - `notifier.py` — Sends Expo Push Notifications to outdated devices registered in ClickHouse `device_tokens`.
+   - `pipeline.py` — Runs all 4 stages on a loop (`python -m workers.pipeline --loop`) or on demand via `POST /api/pipeline/run`.
+
+3. **Security (No Keys in Repo)**
+   - Admin endpoints (`POST /api/tavily/scan`, `POST /api/pipeline/run`, `GET /api/pipeline/runs`, `POST /api/models/publish`) require the `X-Admin-Key` header matching `ADMIN_API_KEY` from environment / Google Secret Manager.
+   - Mobile apps never hold Tavily, Distil Labs, or ClickHouse credentials.
 
 ## Local Quickstart
 
 ```bash
-# Option A: Run standalone (falls back to data/seed-cards/*.json if ClickHouse is not running)
+# Option A: Standalone (auto-falls back to data/seed-cards/*.json in memory)
 cd server
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+ADMIN_API_KEY=dev-secret uvicorn app.main:app --reload --port 8000
 
-# Option B: Run with local ClickHouse via Docker Compose
+# Trigger a dry-run of the 4-stage pipeline
+curl -X POST http://localhost:8000/api/pipeline/run \
+  -H "X-Admin-Key: dev-secret" \
+  -H "Content-Type: application/json" \
+  -d '{"dry_run": true}'
+
+# Option B: Full stack (ClickHouse + FastAPI server + scheduled worker)
 docker compose -f infra/docker-compose.yml up --build
 ```
 
-## Key Endpoints (see `contracts/sync.openapi.yaml`)
+## Google Cloud Deployment Notes (Ready When You Are)
 
-- `GET /health` — Service & ClickHouse connectivity check.
-- `GET /api/sync?cards_version=0&adapter_version=0` — Incremental card delta + latest LoRA release metadata.
-- `GET /api/cards` & `GET /api/cards/{card_id}` — Browse active emergency cards.
-- `GET /api/models/latest` & `GET /api/models/{version}/adapter` — Latest model release metadata & binary GGUF LoRA download.
-- `POST /api/tavily/scan` — Trigger Tavily scan for new/updated first-response guidance.
-- `POST /api/telemetry` — Ingest anonymized offline triage events synced back when devices reconnect.
-
-## ClickHouse Schema
-
-See [`server/db/001_init.sql`](db/001_init.sql):
-- `cards` (`ReplacingMergeTree(version)`) — Versioned emergency cards for incremental sync.
-- `model_releases` (`ReplacingMergeTree(adapter_version)`) — Fine-tuned Distil Labs LoRA releases + SHA-256 integrity hashes.
-- `knowledge_ingest` (`MergeTree`) — Raw Tavily discoveries & draft status.
-- `triage_telemetry` (`MergeTree`) — Anonymized offline routing queries & selected cards (feeds next Distil Labs training loop).
+- `server/Dockerfile` honors `PORT` (defaults to `8080`, non-root user) for **Google Cloud Run**.
+- Store `CLICKHOUSE_*`, `TAVILY_API_KEY`, `DISTIL_API_KEY`, `EXPO_ACCESS_TOKEN`, and `ADMIN_API_KEY` in **Google Secret Manager** and mount them as Cloud Run env vars.
+- Use **Google Cloud Scheduler** to `POST https://<cloud-run-url>/api/pipeline/run` with header `X-Admin-Key` on a schedule (no separate always-on worker VM needed!).

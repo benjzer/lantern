@@ -106,7 +106,9 @@ paths:
 
   /api/tavily/scan:
     post:
-      summary: Trigger a Tavily scan for new or updated first-response guidance
+      summary: Trigger a Tavily scan for new or updated first-response guidance (Admin)
+      security:
+        - AdminApiKey: []
       requestBody:
         required: false
         content:
@@ -120,6 +122,72 @@ paths:
       responses:
         "200":
           description: Scan summary with discovered items stored in ClickHouse
+
+  /api/pipeline/run:
+    post:
+      summary: Run the 4-stage continuous update pipeline (Tavily -> Cards -> Retrain -> Push Notify)
+      description: Protected by X-Admin-Key. Ideal target for Google Cloud Scheduler or live demo button.
+      security:
+        - AdminApiKey: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                topics:
+                  type: array
+                  items: { type: string }
+                dry_run: { type: boolean, default: false }
+                trigger_retrain: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Full pipeline run summary
+
+  /api/pipeline/runs:
+    get:
+      summary: List recent background pipeline run summaries (Admin)
+      security:
+        - AdminApiKey: []
+      responses:
+        "200":
+          description: Recent pipeline runs
+
+  /api/models/publish:
+    post:
+      summary: Publish a new Distil Labs LoRA release and notify outdated mobile devices (Admin)
+      security:
+        - AdminApiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelRelease"
+      responses:
+        "201":
+          description: Model release published and device push notifications dispatched
+
+  /api/devices/register:
+    post:
+      summary: Register a mobile device push token and current cached versions for update alerts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [device_id, push_token, platform]
+              properties:
+                device_id: { type: string }
+                push_token: { type: string, example: "ExponentPushToken[xxxxxx]" }
+                platform: { type: string, enum: [ios, android, web] }
+                cards_version: { type: integer, default: 0 }
+                adapter_version: { type: integer, default: 0 }
+      responses:
+        "201":
+          description: Device registered in ClickHouse device_tokens
 
   /api/telemetry:
     post:
@@ -151,6 +219,11 @@ paths:
           description: Accepted into ClickHouse triage_telemetry
 
 components:
+  securitySchemes:
+    AdminApiKey:
+      type: apiKey
+      in: header
+      name: X-Admin-Key
   schemas:
     ModelRelease:
       type: object

@@ -1,64 +1,77 @@
 """FastAPI backend for Lantern (Offline Emergency Assistant).
 
-Serves incremental card & LoRA adapter sync payloads to mobile devices,
-backed by ClickHouse with an automatic local seed-card fallback for Day-1 dev.
+Public mobile routes:
+  - GET  /health
+  - GET  /api/sync
+  - GET  /api/cards, /api/cards/{card_id}
+  - GET  /api/models/latest, /api/models/{version}/adapter
+  - POST /api/devices/register
+  - POST /api/telemetry
+
+Admin-protected pipeline routes (require X-Admin-Key header; keys read from env only):
+  - POST /api/tavily/scan
+  - POST /api/pipeline/run   (ideal target for Google Cloud Scheduler or live demo button)
+  - GET  /api/pipeline/runs
+  - POST /api/models/publish
 """
 
 from __future__ import annotations
 
-import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from app.auth import require_admin_key
+from app.store import ROOT_DIR, store
+from workers.notifier import notify_devices_of_update
+from workers.pipeline import run_update_pipeline
 from workers.tavily_scanner import run_emergency_scan
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-SEED_CARDS_DIR = ROOT_DIR / "data" / "seed-cards"
 ADAPTERS_DIR = Path(os.getenv("ADAPTERS_DIR", str(ROOT_DIR / "ml" / "artifacts")))
 
 app = FastAPI(
     title="Lantern API",
-    version="0.1.0",
+    version="0.2.0",
 )
-
-
-def _load_seed_cards() -> list[dict[str, Any]]:
-    cards: list[dict[str, Any]] = []
-    if not SEED_CARDS_DIR.exists():
-        return cards
-    for path in sorted(SEED_CARDS_DIR.glob("*.json")):
-        with path.open("r", encoding="utf-8") as fh:
-            cards.append(json.load(fh))
-    return cards
-
-
-def _get_clickhouse_client():
-    host = os.getenv("CLICKHOUSE_HOST")
-    if not host:
-        return None
-    try:
-        import clickhouse_connect  # type: ignore
-
-        return clickhouse_connect.get_client(
-            host=host,
-            port=int(os.getenv("CLICKHOUSE_PORT", "8123")),
-            username=os.getenv("CLICKHOUSE_USER", "default"),
-            password=os.getenv("CLICKHOUSE_PASSWORD", ""),
-            database=os.getenv("CLICKHOUSE_DATABASE", "emergency_assistant"),
-            secure=os.getenv("CLICKHOUSE_SECURE", "false").lower() == "true",
-        )
-    except Exception:
-        return None
 
 
 class ScanRequest(BaseModel):
     topic: str | None = None
+
+
+class PipelineRunRequest(BaseModel):
+    topics: list[str] | None = None
+    dry_run: bool = False
+    trigger_retrain: bool = False
+
+
+class DeviceRegistration(BaseModel):
+    device_id: str = Field(min_length=3, max_length=128)
+    push_token: str = Field(min_length=8, max_length=256)
+    platform: str = Field(pattern="^(ios|android|web)$")
+    cards_version: int = Field(default=0, ge=0)
+    adapter_version: int = Field(default=0, ge=0)
+
+
+class ModelReleasePublish(BaseModel):
+    adapter_version: int = Field(ge=1)
+    distil_slm_id: str = ""
+    base_model_id: str
+    base_model_gguf_url: str
+    base_model_sha256: str
+    adapter_download_url: str
+    adapter_sha256: str
+    adapter_size_bytes: int = Field(ge=0)
+    lora_rank: int = 16
+    eval_score: float = 0.0
+    system_prompt: str
+    cards_version_trained_on: int = Field(ge=1)
+    notify_devices: bool = True
 
 
 class TelemetryEvent(BaseModel):
@@ -76,47 +89,26 @@ class TelemetryBatch(BaseModel):
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    client = _get_clickhouse_client()
-    ch_status = "connected" if client is not None else "fallback_seed_files"
-    return {"status": "ok", "clickhouse": ch_status}
+    return {"status": "ok", "clickhouse": store.health_status()}
 
 
 @app.get("/api/cards")
 def list_cards() -> dict[str, Any]:
-    cards = _load_seed_cards()
-    latest_version = max((int(c.get("version", 1)) for c in cards), default=0)
+    latest_version, cards = store.list_cards(since_version=0)
     return {"latest_version": latest_version, "cards": cards}
 
 
 @app.get("/api/cards/{card_id}")
 def get_card(card_id: str) -> dict[str, Any]:
-    for card in _load_seed_cards():
-        if card.get("card_id") == card_id:
-            return card
-    raise HTTPException(status_code=404, detail=f"Card '{card_id}' not found")
+    card = store.get_card(card_id)
+    if card is None:
+        raise HTTPException(status_code=404, detail=f"Card '{card_id}' not found")
+    return card
 
 
 @app.get("/api/models/latest")
 def get_latest_model() -> dict[str, Any]:
-    # Placeholder metadata until Person 2 publishes the first Distil Labs release to ClickHouse.
-    return {
-        "adapter_version": 0,
-        "distil_slm_id": "pending-first-training",
-        "base_model_id": "HuggingFaceTB/SmolLM2-135M-Instruct",
-        "base_model_gguf_url": "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf",
-        "base_model_sha256": "replace-with-verified-sha256",
-        "adapter_download_url": "/api/models/1/adapter",
-        "adapter_sha256": "",
-        "adapter_size_bytes": 0,
-        "lora_rank": 16,
-        "eval_score": 0.0,
-        "system_prompt": (
-            'You are an offline first-response emergency router. Return ONLY valid JSON '
-            '{"card_ids": ["<id1>", ...]} matching contracts/taxonomy.json.'
-        ),
-        "cards_version_trained_on": 1,
-        "created_at": datetime.now(timezone.utc).isoformat(),
-    }
+    return store.get_latest_model()
 
 
 @app.get("/api/models/{version}/adapter")
@@ -136,11 +128,8 @@ def sync_bundle(
     cards_version: int = Query(default=0, ge=0),
     adapter_version: int = Query(default=0, ge=0),
 ) -> dict[str, Any]:
-    all_cards = _load_seed_cards()
-    updated_cards = [c for c in all_cards if int(c.get("version", 1)) > cards_version]
-    latest_cards_version = max((int(c.get("version", 1)) for c in all_cards), default=0)
-
-    latest_model = get_latest_model()
+    latest_cards_version, updated_cards = store.list_cards(since_version=cards_version)
+    latest_model = store.get_latest_model()
     adapter_update_available = int(latest_model["adapter_version"]) > adapter_version
 
     return {
@@ -153,13 +142,52 @@ def sync_bundle(
     }
 
 
-@app.post("/api/tavily/scan")
-def trigger_tavily_scan(body: ScanRequest | None = None) -> dict[str, Any]:
-    topic = body.topic if body and body.topic else "updated first aid CPR emergency guidelines"
-    return run_emergency_scan(topic=topic)
+@app.post("/api/devices/register", status_code=201)
+def register_device(body: DeviceRegistration) -> dict[str, Any]:
+    return store.register_device(body.model_dump())
 
 
 @app.post("/api/telemetry", status_code=202)
 def ingest_telemetry(batch: TelemetryBatch) -> dict[str, Any]:
-    # Person 3: insert batch.events into emergency_assistant.triage_telemetry in ClickHouse.
-    return {"accepted": len(batch.events)}
+    accepted = store.record_telemetry([e.model_dump() for e in batch.events])
+    return {"accepted": accepted}
+
+
+@app.post("/api/tavily/scan", dependencies=[Depends(require_admin_key)])
+def trigger_tavily_scan(body: ScanRequest | None = None) -> dict[str, Any]:
+    topic = body.topic if body and body.topic else "updated first aid CPR emergency guidelines"
+    return run_emergency_scan(topic=topic, store=store)
+
+
+@app.post("/api/pipeline/run", dependencies=[Depends(require_admin_key)])
+def trigger_pipeline_run(body: PipelineRunRequest | None = None) -> dict[str, Any]:
+    req = body or PipelineRunRequest()
+    return run_update_pipeline(
+        store=store,
+        topics=req.topics,
+        trigger="api",
+        dry_run=req.dry_run,
+        trigger_retrain=req.trigger_retrain,
+    )
+
+
+@app.get("/api/pipeline/runs", dependencies=[Depends(require_admin_key)])
+def list_pipeline_runs(limit: int = Query(default=20, ge=1, le=50)) -> dict[str, Any]:
+    return {"runs": store.list_pipeline_runs(limit=limit)}
+
+
+@app.post("/api/models/publish", status_code=201, dependencies=[Depends(require_admin_key)])
+def publish_model(body: ModelReleasePublish) -> dict[str, Any]:
+    payload = body.model_dump(exclude={"notify_devices"})
+    payload["created_at"] = datetime.now(timezone.utc).isoformat()
+    release = store.publish_model_release(payload)
+
+    notify_result: dict[str, Any] = {"notified": 0, "status": "skipped"}
+    if body.notify_devices:
+        latest_cards_version, _ = store.list_cards(since_version=0)
+        notify_result = notify_devices_of_update(
+            store=store,
+            latest_cards_version=latest_cards_version,
+            latest_adapter_version=body.adapter_version,
+        )
+    return {"release": release, "notify": notify_result}

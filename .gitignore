@@ -12,6 +12,7 @@
 *.pt
 *.pth
 ml/artifacts/
+ml/distil-run/**/output/
 model-adapter/
 
 # Python
